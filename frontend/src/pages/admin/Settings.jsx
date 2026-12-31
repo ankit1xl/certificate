@@ -13,6 +13,7 @@ import { api } from '@/lib/api';
 import { useAction, useApi, useTitle, useZodForm } from '@/lib/hooks';
 import { MODULES, options, STATUS } from '@/lib/labels';
 import { email, optPhone, text } from '@/lib/schemas';
+import BrandingCard from './BrandingCard';
 
 const optEmail = z.union([z.literal(''), email]);
 const schema = z.object({ organizationName: text('Organization name', 160), supportEmail: optEmail, supportPhone: optPhone, leadNotificationEmail: optEmail, allowStudentRegistration: z.boolean(), autoIssueCertificates: z.boolean() });
@@ -20,7 +21,6 @@ function GeneralForm({ data, reload }) {
   const { can } = useAuth();
   const site = useSite();
   const toast = useToast();
-  const { run, busy } = useAction();
   const manage = can('settings.manage');
   const { register, submit, formState: { errors, isSubmitting } } = useZodForm(schema, Object.fromEntries(Object.keys(schema.shape).map((k) => [k, data[k] ?? ''])));
   const done = () => { reload(); site.reload(); };
@@ -31,7 +31,7 @@ function GeneralForm({ data, reload }) {
         <Field label="Send new lead alerts to" type="email" optional className="sm:col-span-2" hint="Uses the support email if empty" error={errors.leadNotificationEmail} {...register('leadNotificationEmail')} />
         <Checkbox className="sm:col-span-2" label="Let students register on the website" hint="Otherwise only staff and partners can add students" {...register('allowStudentRegistration')} /><Checkbox className="sm:col-span-2" label="Issue certificates automatically" hint="When off, staff issue each certificate after the requirements are met" {...register('autoIssueCertificates')} />
         <div className="space-y-4 sm:col-span-2"><FormError error={errors.root} />{manage && <Button type="submit" busy={isSubmitting}>Save settings</Button>}</div></fieldset></form></Card>
-      <Card title="Logo"><div className="flex flex-wrap items-center gap-6">{data.hasLogo ? <img src={`/api/logo?v=${data.updatedAt}`} alt="Current logo" className="h-16 max-w-48 rounded bg-white object-contain p-2" /> : <p className="text-muted">No logo yet.</p>}{manage && <Field label={data.hasLogo ? 'Replace logo' : 'Upload logo'} type="file" accept="image/png,image/jpeg" disabled={busy} className="[&_input]:py-2" hint="PNG or JPEG, up to 2 MB. Printed at the top of certificates." onChange={async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f && (await run(() => api.upload('/admin/settings/logo', f))).ok) done(); }} />}</div></Card>
+      <BrandingCard data={data} manage={manage} onSaved={done} />
       <Card title="Connections"><ul className="space-y-3">{[['Razorpay payments', data.integrations.razorpay, 'Partners cannot pay online until the Razorpay keys are set on the server.'], ['Razorpay webhook', data.integrations.razorpayWebhook, 'Payments are only confirmed while the partner keeps the page open. Set the webhook secret on the server.'], ['Email', data.integrations.email, 'No emails are being sent. Set the SMTP details on the server.']].map(([n, on, t]) => <li key={n} className="flex flex-wrap items-start gap-x-3 gap-y-1"><Badge tone={on ? 'good' : 'warn'}>{on ? 'Connected' : 'Not set up'}</Badge><div className="min-w-0 flex-1"><p className="font-semibold">{n}</p>{!on && <p className="text-sm text-muted">{t}</p>}</div></li>)}</ul></Card>
     </div>
   );

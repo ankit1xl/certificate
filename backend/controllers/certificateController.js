@@ -97,10 +97,11 @@ export const updateTemplate = async (req, res) => {
 export const previewTemplate = async (req, res) => {
   const [stored, settings] = await Promise.all([CertificateTemplate.findOne({ type: req.valid.params.type }).lean(), Setting.current()]);
   const sample = { certificateId: `${newCertificateId().slice(0, 10)}SAMPLE00`, studentName: 'Student Name', courseName: 'Course Name', organizationName: settings.organizationName, issueDate: new Date() };
-  await sendBuffer(res.type(PDF), await renderCertificate(sample, { ...stored, ...req.valid.body }, { logoKey: settings.logoKey }));
+  await sendBuffer(res.type(PDF), await renderCertificate(sample, { ...stored, ...req.valid.body }, { logoKey: settings.logoKey, logoScale: settings.certificateLogoScale }));
 };
+const extension = (first) => ({ 0x89: '.png', 0: '.ico' })[first] ?? '.jpg';
 async function replaceImage(file, oldKey) {
-  const key = `branding/${randomToken(12)}${file.buffer[0] === 0x89 ? '.png' : '.jpg'}`;
+  const key = `branding/${randomToken(12)}${extension(file.buffer[0])}`;
   await saveFile(key, file.buffer);
   if (oldKey) await removeFile(oldKey);
   return key;
@@ -119,9 +120,20 @@ export const uploadLogo = async (req, res) => {
   await audit(reqCtx(req), 'settings.logo', 'Setting', 'main');
   ok(res, null, 'Logo saved');
 };
-export const logo = async (_req, res) => {
-  const { logoKey } = await Setting.current();
-  const buffer = logoKey && await readFile(logoKey);
-  if (!buffer) throw notFound('Logo');
-  res.type(logoKey.endsWith('.png') ? 'png' : 'jpg').set('Cache-Control', 'public, max-age=300').send(buffer);
+export const uploadFavicon = async (req, res) => {
+  const settings = await Setting.current();
+  settings.faviconKey = await replaceImage(req.file, settings.faviconKey);
+  await settings.save();
+  await audit(reqCtx(req), 'settings.favicon', 'Setting', 'main');
+  ok(res, null, 'Browser icon saved');
 };
+const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
+/** With ?v= the address changes along with the picture, so it can be kept for a day. */
+const brandImage = (field, name) => async (req, res) => {
+  const key = (await Setting.current())[field];
+  const buffer = key && await readFile(key);
+  if (!buffer) throw notFound(name);
+  res.type(IMAGE_TYPES[key.slice(-4)]).set('Cache-Control', req.query.v ? 'public, max-age=86400, s-maxage=86400' : 'public, max-age=300').send(buffer);
+};
+export const logo = brandImage('logoKey', 'Logo');
+export const favicon = brandImage('faviconKey', 'Browser icon');

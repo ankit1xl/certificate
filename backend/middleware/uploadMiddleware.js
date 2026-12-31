@@ -26,4 +26,7 @@ export const spreadsheetUpload = [single(['.xlsx', '.xls', '.csv'], env.MAX_UPLO
   if (ext === '.xls') return starts(b, 0xd0, 0xcf, 0x11, 0xe0);
   return !b.subarray(0, 8000).includes(0);
 }, 'The file content does not match its type. Save it again as .xlsx or .csv.')];
-export const imageUpload = [single(['.png', '.jpg', '.jpeg'], 2), check(({ buffer: b }) => starts(b, 0x89, 0x50, 0x4e, 0x47) || starts(b, 0xff, 0xd8, 0xff), 'Upload a PNG or JPEG image')];
+const isPicture = (b) => starts(b, 0x89, 0x50, 0x4e, 0x47) || starts(b, 0xff, 0xd8, 0xff);
+export const imageUpload = [single(['.png', '.jpg', '.jpeg'], 2), check(({ buffer: b }) => isPicture(b), 'Upload a PNG or JPEG image')];
+// No SVG: it can carry scripts.
+export const iconUpload = [single(['.png', '.jpg', '.jpeg', '.ico'], 1), check(({ buffer: b }) => isPicture(b) || starts(b, 0, 0, 1, 0), 'Upload a PNG, JPEG or ICO image')];

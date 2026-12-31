@@ -195,7 +195,26 @@ async function journey() {
   await visitor.getByText('Certificate Revoked').waitFor();
   if (await visitor.getByText('Ananya').count()) problems.push('Revoked page exposes the student name');
 
-  const at = async (page, route, re) => { await page.goto(URL_ + route); await page.locator('main a').first().waitFor(); return (await page.locator('main a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).find((h) => re.test(h)); };
+  step('admin adds a logo and a browser icon, and makes the logo larger');
+  const picture = { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
+  await admin.goto(`${URL_}/admin/settings`);
+  await admin.getByLabel('Upload logo').setInputFiles(picture);
+  await admin.getByLabel('Replace logo').waitFor();
+  await admin.getByLabel('Upload icon').setInputFiles(picture);
+  await admin.getByLabel('Replace icon').waitFor();
+  await admin.locator('link[rel=icon][href^="/api/favicon?v="]').waitFor({ state: 'attached' });
+  await button(admin, 'Larger: size on the website').click();
+  await button(admin, 'Save sizes').click();
+  await admin.getByText('Settings saved').waitFor();
+  await admin.reload();
+  if (await admin.getByRole('slider', { name: /^Size on the website/ }).inputValue() !== '105') problems.push('The logo size was not kept');
+
+  // The page may show other links before its rows arrive, so wait for the kind of link we want.
+  const at = async (page, route, re) => {
+    await page.goto(URL_ + route);
+    const link = await page.waitForFunction((source) => [...document.querySelectorAll('main a')].map((l) => l.getAttribute('href')).find((h) => new RegExp(source).test(h)), re.source);
+    return link.jsonValue();
+  };
   const detail = [await at(admin, '/admin/students', /students\/\w{24}$/), await at(admin, '/admin/partners', /partners\/\w{24}$/), await at(admin, '/admin/exams', /exams\/\w{24}$/), await at(admin, '/admin/certificates', /certificates\/\w{24}$/), `/admin/courses/${courseId}`, new URL(orderUrl).pathname.replace('partner', 'admin')];
   return {
     admin: { page: admin, routes: ['dashboard', 'students', 'partners', 'courses', `courses/${courseId}?tab=students`, 'exams', 'exams?tab=results', 'certificates', 'certificates?tab=templates', 'certificates?tab=log', 'pricing', 'payments', 'leads', ...['certificates-by-course', 'partners', 'revenue', 'leads', 'growth'].map((r) => `reports?report=${r}`), 'settings', 'settings?tab=staff', 'settings?tab=audit', 'settings?tab=security', 'scheduled-reports', 'scheduled-reports/new'].map((r) => `/admin/${r}`).concat(detail, '/search?q=ananya', '/notifications') },

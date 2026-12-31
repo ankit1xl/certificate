@@ -137,3 +137,28 @@ test('starting an exam many times at once opens one attempt, even when only one 
     assert.equal(await models.ExamAttempt.countDocuments({ exam: exam._id }), 1);
   }
 });
+
+test('browser icon and logo sizes', async () => {
+  const admin = await login('root@example.test');
+  const { api } = await import('./helpers.js');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  assert.equal((await api.get('/api/favicon')).status, 404);
+  assert.equal((await api.post('/api/admin/settings/favicon').attach('file', png, 'i.png')).status, 401);
+  assert.equal((await admin.post('/api/admin/settings/favicon').attach('file', Buffer.from('<svg/>'), 'i.ico')).status, 415);
+  assert.equal((await admin.post('/api/admin/settings/favicon').attach('file', Buffer.from('<svg/>'), 'i.svg')).status, 415);
+  assert.equal((await admin.post('/api/admin/settings/favicon').attach('file', png, 'i.png')).status, 200);
+  const first = (await api.get('/api/settings')).body.data;
+  assert.equal((await api.get(`/api/favicon?v=${first.faviconVersion}`)).headers['content-type'], 'image/png');
+  assert.equal((await admin.post('/api/admin/settings/favicon').attach('file', Buffer.from([0, 0, 1, 0, 1, 0]), 'i.ico')).status, 200);
+  const second = (await api.get('/api/settings')).body.data;
+  assert.notEqual(second.faviconVersion, first.faviconVersion);
+  assert.equal((await api.get('/api/favicon')).headers['content-type'], 'image/x-icon');
+
+  assert.equal(second.logoScale, 100);
+  for (const bad of [{ logoScale: 49 }, { logoScale: 151 }, { certificateLogoScale: 141 }]) assert.equal((await admin.put('/api/admin/settings').send(bad)).status, 422);
+  assert.equal((await admin.put('/api/admin/settings').send({ logoScale: 150, certificateLogoScale: 140 })).status, 200);
+  assert.equal((await api.get('/api/settings')).body.data.logoScale, 150);
+  const stored = (await admin.get('/api/admin/settings')).body.data;
+  assert.equal(stored.certificateLogoScale, 140);
+  assert.ok(!('faviconKey' in stored) && !('logoKey' in stored));
+});

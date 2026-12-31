@@ -65,7 +65,7 @@ async function insertCertificate(fields) {
 
 export async function buildPdf(cert) {
   const [template, settings] = await Promise.all([CertificateTemplate.findOne({ type: cert.type }), Setting.current()]);
-  const buffer = await renderCertificate(cert, template, { logoKey: settings.logoKey });
+  const buffer = await renderCertificate(cert, template, { logoKey: settings.logoKey, logoScale: settings.certificateLogoScale });
   // The stored copy only saves time, so a storage fault must not keep someone from their certificate.
   try {
     const fileKey = await saveFile(`certificates/${cert.certificateId}.pdf`, buffer);

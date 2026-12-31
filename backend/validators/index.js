@@ -139,6 +139,7 @@ export const admin = {
     body: z.object({
       organizationName: c.text(160, 'Organization name'), supportEmail: z.union([z.literal(''), c.email]), supportPhone: c.optPhone,
       leadNotificationEmail: z.union([z.literal(''), c.email]), allowStudentRegistration: z.boolean(), autoIssueCertificates: z.boolean(),
+      logoScale: z.number().int().min(50).max(150), certificateLogoScale: z.number().int().min(50).max(140),
     }).partial(),
   },
   staffCreate: { body: z.object({ name: c.text(120, 'Name'), email: c.email, permissions }) },

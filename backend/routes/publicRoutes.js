@@ -12,6 +12,7 @@ import { lead } from '../validators/index.js';
 const r = Router();
 r.get('/settings', admin.publicSettings);
 r.get('/logo', certs.logo);
+r.get('/favicon', certs.favicon);
 r.get('/courses', courses.publicList);
 r.get('/courses/:slug', courses.publicDetail);
 r.get('/pricing', optionalAuth, loadProfile, pricing.current);

@@ -12,6 +12,7 @@ import { audit, reqCtx } from '../utils/audit.js';
 import { ADMIN_ROLES } from '../utils/constants.js';
 import { created, ok, paged, sendFile } from '../utils/http.js';
 import { tableQuery } from '../utils/query.js';
+import { sha256 } from '../utils/crypto.js';
 import { toMajor } from '../utils/money.js';
 import { admin as v } from '../validators/index.js';
 
@@ -24,13 +25,15 @@ export const report = async (req, res) => {
   return sendFile(res, { buffer: buildSheet(columns, data.rows, { format, sheetName: data.title.slice(0, 31) }), filename: `${data.key}.${format}`, type: format === 'csv' ? 'text/csv; charset=utf-8' : XLSX_TYPE });
 };
 
+// Changes with every new picture, so browsers may keep the old address for long. The storage key itself stays private.
+const version = (key) => (key ? sha256(key).slice(0, 10) : null);
 export const publicSettings = async (_req, res) => {
-  const { organizationName, supportEmail, supportPhone, allowStudentRegistration, logoKey } = await Setting.current();
-  ok(res, { organizationName, supportEmail, supportPhone, allowStudentRegistration, hasLogo: Boolean(logoKey), maxUploadMb: env.MAX_UPLOAD_MB });
+  const { organizationName, supportEmail, supportPhone, allowStudentRegistration, logoKey, faviconKey, logoScale } = await Setting.current();
+  ok(res, { organizationName, supportEmail, supportPhone, allowStudentRegistration, hasLogo: Boolean(logoKey), logoVersion: version(logoKey), logoScale, faviconVersion: version(faviconKey), maxUploadMb: env.MAX_UPLOAD_MB });
 };
 export const settings = async (_req, res) => {
-  const { logoKey, ...rest } = (await Setting.current()).toObject();
-  ok(res, { ...rest, hasLogo: Boolean(logoKey), integrations: { razorpay: paymentConfig.enabled, razorpayWebhook: Boolean(paymentConfig.webhookSecret), email: emailConfigured } });
+  const { logoKey, faviconKey, ...rest } = (await Setting.current()).toObject();
+  ok(res, { ...rest, hasLogo: Boolean(logoKey), logoVersion: version(logoKey), faviconVersion: version(faviconKey), integrations: { razorpay: paymentConfig.enabled, razorpayWebhook: Boolean(paymentConfig.webhookSecret), email: emailConfigured } });
 };
 export const updateSettings = async (req, res) => {
   const doc = await Setting.current();

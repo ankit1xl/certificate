@@ -100,11 +100,11 @@
       "src/components/header/logic.test.js": "e9480a443d0bea2cc9f6bef93fcf1f48f6e98a8c4c0586927191731ae7f60fdb",
       "src/components/header/modules.js": "22bdfb22fc97b07c4ba53f294f0ef529b9fc70132656cd1d1c141d74ddb12de8",
       "src/components/header/storage.js": "8c4e1fc0d52ceae2f0a9ae9887646cc1f826f320ba6b1cc726bd5bf68e604a41",
-      "src/components/layout/Brand.jsx": "b318f5cff293b504783eda9c34539b9c82b9978bb6f5ef6130c568771cc56ddf",
+      "src/components/layout/Brand.jsx": "e8952b518853d329cd6039fc0271ed1f55086d1493ec41d3ab8109a9f1a1eddb",
       "src/components/layout/DashboardLayout.jsx": "5cfadc42b112ab6d0b0eea3b8caea12ef5c0fb913ede7c45963dbaa47554f8fe",
       "src/components/layout/PublicLayout.jsx": "116bb3784d59af11c39be803bda6dbdfbb484a9c85e360bfbba90bf76ad8af82",
       "src/context/AuthContext.jsx": "21b3e12908ebcd1e10ff68b0dc1ef28f64f17a1c3154775d86aef3e0cf29d298",
-      "src/context/SiteContext.jsx": "70101d98787b727f6e829eea10f97167d350ff98a9a6d87b185c09a0c004dba9",
+      "src/context/SiteContext.jsx": "269ad073d3c39a5ec76036247d87b063d9d9adafc595a9a15301c4cf77da546d",
       "src/index.css": "f3fe6a9030ca7f5c4a7d215b9a99627c14f54c5db133dd976d9ae53ae7de479f",
       "src/pages/shared/Notifications.jsx": "b237d6afa9692353b814f7a5d1a03c9f763cc9d5a22001c6d273fd42f0b2ad06",
       "src/pages/shared/Search.jsx": "8a55e3d9dc2001e953bab51dcc29c97f89cdec53fc3e299e8e8865da177fb5f4"

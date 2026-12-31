@@ -9,6 +9,10 @@ const schema = new mongoose.Schema({
   allowStudentRegistration: { type: Boolean, default: false },
   autoIssueCertificates: { type: Boolean, default: true },
   logoKey: String,
+  faviconKey: String,
+  // Percent of the normal size, on the website and on certificates.
+  logoScale: { type: Number, default: 100, min: 50, max: 150 },
+  certificateLogoScale: { type: Number, default: 100, min: 50, max: 140 },
 }, { timestamps: true });
 schema.statics.current = function current() {
   return this.findOneAndUpdate({ _id: 'main' }, {}, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });

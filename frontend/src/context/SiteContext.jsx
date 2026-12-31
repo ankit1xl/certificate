@@ -23,6 +23,13 @@ export function SiteProvider({ children }) {
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, [setDisplay]);
+  const icon = data?.faviconVersion;
+  useEffect(() => {
+    if (!icon) return;
+    const link = document.querySelector('link[rel="icon"]');
+    link.removeAttribute('type');
+    link.href = `/api/favicon?v=${icon}`;
+  }, [icon]);
   const value = useMemo(() => ({ site: data ?? { organizationName: '', allowStudentRegistration: false }, reload, display, setDisplay }), [data, reload, display, setDisplay]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

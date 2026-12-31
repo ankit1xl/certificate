@@ -28,7 +28,7 @@ Lists accept `page`, `limit` (max 100), `search`, `from` and `to` (YYYY-MM-DD) p
 |---|---|---|
 | GET | /health | Database status |
 | GET | /cron | Runs every background job that is due. Needs `Authorization: Bearer <CRON_SECRET>`: 401 when wrong, 503 when no secret is set. 200 lists each job with `done`, `failed` or `already running`; 500 when any job failed; 202 after 20 seconds, when the work continues |
-| GET | /settings, /logo | Organization details |
+| GET | /settings, /logo, /favicon | Organization details. Add `?v=` with `logoVersion` or `faviconVersion` so browsers can keep the picture |
 | GET | /courses, /courses/:slug | Published courses, without the material's content |
 | GET | /pricing | Live prices. A signed-in partner also sees their own |
 | POST | /leads | Every website form. `name, email, phone?, organization?, source, enquiryType, course?, message?` |
@@ -100,7 +100,7 @@ All under `/admin`. Reading needs `<module>.view`, changing needs `<module>.mana
 | pricing | GET, POST /pricing. PUT, DELETE /pricing/:id. GET /pricing/:id/history |
 | payments | GET /payments, /payments/:id. POST /payments/:id/offline (`reference`), /payments/:id/refund (`amount, reason`), /payments/:id/cancel |
 | leads | GET /leads, /leads/analytics, /leads/assignees, /leads/export. GET, PUT, DELETE /leads/:id |
-| settings | GET, PUT /settings. POST /settings/logo. GET /audit-logs |
+| settings | GET, PUT /settings. POST /settings/logo, /settings/favicon (PNG, JPEG or ICO, 1 MB). Sizes in percent: `logoScale` 50 to 150 for the website, `certificateLogoScale` 50 to 140. GET /audit-logs |
 | super admin only | GET, POST /staff. PUT /staff/:id |
 | detail lists | GET /uploads, /exams/:id/questions, /payments/:id/refunds |
 
