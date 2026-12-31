@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import * as c from '../controllers/studentController.js';
+import { authenticate, loadProfile } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/roleMiddleware.js';
+import { validate } from '../middleware/validationMiddleware.js';
+import { exam, student } from '../validators/index.js';
+import { idParam } from '../validators/common.js';
+
+const r = Router();
+r.use(authenticate, requireRole('student'), loadProfile);
+r.get('/dashboard', c.dashboard);
+r.get('/profile', c.profile);
+r.put('/profile', validate(student.profile), c.updateProfile);
+r.get('/courses', c.courses);
+r.get('/courses/:id', validate(idParam), c.courseDetail);
+r.put('/courses/:enrollmentId/materials/:materialId', validate(student.material), c.setMaterial);
+r.get('/exams', c.examList);
+r.post('/exams/:id/start', validate(idParam), c.startExam);
+r.get('/attempts/:id', validate(idParam), c.attempt);
+r.put('/attempts/:id/answer', validate(exam.answer), c.answer);
+r.post('/attempts/:id/submit', validate(idParam), c.submit);
+r.get('/results', c.results);
+r.get('/certificates', c.certificates);
+export default r;

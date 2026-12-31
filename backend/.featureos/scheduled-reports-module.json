@@ -1,0 +1,87 @@
+{
+  "feature": "scheduled-reports-module",
+  "version": "1.0.8",
+  "marker": "featureos:scheduled-reports-module@1.0.8",
+  "files": [
+    "controllers/scheduledReportController.js",
+    "models/ReportAddress.js",
+    "models/ReportQuota.js",
+    "models/ReportSend.js",
+    "models/ScheduledReport.js",
+    "routes/scheduledReportRoutes.js",
+    "services/emailService.js",
+    "services/jobs/scheduledReports.js",
+    "services/scheduledReports/board.js",
+    "services/scheduledReports/charts.js",
+    "services/scheduledReports/consent.js",
+    "services/scheduledReports/email.js",
+    "services/scheduledReports/links.js",
+    "services/scheduledReports/logins.js",
+    "services/scheduledReports/model.js",
+    "services/scheduledReports/pdf.js",
+    "services/scheduledReports/schedule.js",
+    "services/scheduledReports/scope.js",
+    "services/scheduledReports/sections.js",
+    "services/scheduledReports/send.js",
+    "services/scheduledReports/service.js",
+    "services/scheduledReports/words.js",
+    "services/scheduledReports/workbook.js",
+    "tests/scheduled-reports.test.js",
+    "validators/scheduledReport.js"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "Express 5, Mongoose 9, Zod 4, plain JavaScript modules; MongoDB",
+    "hashedWith": "sha256sum",
+    "places": [],
+    "parts": [
+      {
+        "part": "service.js",
+        "at": "services/scheduledReports/service.js"
+      },
+      {
+        "part": "send.js",
+        "at": "services/scheduledReports/send.js"
+      },
+      {
+        "part": "scheduledReports.js",
+        "at": "services/jobs/scheduledReports.js"
+      },
+      {
+        "part": "ScheduledReport.js",
+        "at": "models/ScheduledReport.js"
+      },
+      {
+        "part": "ReportSend.js",
+        "at": "models/ReportSend.js"
+      }
+    ],
+    "hashes": {
+      "controllers/scheduledReportController.js": "c7c6af89a0a187d85d2846ad4b01b532dc904c66f223f1a47d7fb99fabcb0de4",
+      "models/ReportAddress.js": "b2cef75d11c8a08fb6b6c77a21124d165e07b3fe8b73fdd6c198afda0652cc27",
+      "models/ReportQuota.js": "0d31b9105dce8509c56e9ea4742664cf67b46a15f722bdf2f50e973ed1a16aac",
+      "models/ReportSend.js": "8e6504ca63805906a13ee71198013c43cfb7e92e5a597add86846448f483d235",
+      "models/ScheduledReport.js": "59824d93f2d271979447307a9dbb31985de9043c6cb041664f68cbbd04b35d67",
+      "routes/scheduledReportRoutes.js": "a672db38ed39ec73d31554e299360d4e5a7f4e4285ee59e909d76f7d8e862dc2",
+      "services/emailService.js": "ec4d813f627046392c526e42e6ac3c7b3be5d8d678ab7ac0cb830089285a607a",
+      "services/jobs/scheduledReports.js": "f261b1ac7fe18e4a32d127d8ac3f8e1723bfe84a1b1666e6008359bbc3d3c8d7",
+      "services/scheduledReports/board.js": "7cc13a49434ab7eb7ce57cdc07a7fd271eb45cf827447e96b33457709a0e47c7",
+      "services/scheduledReports/charts.js": "a012386c48c51102c7e758efc2a5131800fafd0dc0120417763ae67983326570",
+      "services/scheduledReports/consent.js": "6703412e2d6913c5afdddd44cab6fa70a115d447fdc7f1bd9cdd6328064f19c7",
+      "services/scheduledReports/email.js": "1e70b61cfaf729e8c46f75e63b8ee5d324632c4cbedee2cb047312d27c78e9fb",
+      "services/scheduledReports/links.js": "824f5ec1fce72dca596fe9dd0a8bd629c5664867a1e29afba98a2dabb107dfd8",
+      "services/scheduledReports/logins.js": "8e85273d3bb9032ba681652929e44d5186ff7d8323999120b35c45f8394542af",
+      "services/scheduledReports/model.js": "e00de28d582582724bd7a3c077817bd20ff0bdf5ddc5921060dae67e2be3dc9c",
+      "services/scheduledReports/pdf.js": "9249af7d5fda4c1c14f42c892cc948d3cca1ad2e0bc2b20eb962187ab938428a",
+      "services/scheduledReports/schedule.js": "3749c3afc843c240dc5a85fe89ea1055ce6d162f84810ba65d0aee6f39c46e01",
+      "services/scheduledReports/scope.js": "d71d2a6848bf1c53476389b5723fa5d5d6afa8434d2b9d6935f612d47a4b9568",
+      "services/scheduledReports/sections.js": "7d2d75fbb4e81e05e7f64996cddf81f22058cd29e5bde90885da6ca97a4fad4b",
+      "services/scheduledReports/send.js": "cbc38766a4fa2864a48320921c9614c84a0bc8b77351983c18a09f67f2b091b8",
+      "services/scheduledReports/service.js": "35b7d731678db310e6f2d7585be1bf944087dec1d138f1826d5fbca171f38e74",
+      "services/scheduledReports/words.js": "d68076f2a8eddf051d0a8616baafc15642311242e42aaeccc3a0272d106573c4",
+      "services/scheduledReports/workbook.js": "157be1c06d9499647bdbf7eb1b30b057c375cd2acc3fea4c50835b3f2a66c50b",
+      "tests/scheduled-reports.test.js": "44480133aae4aae2d0660205cd077343b5ce1e0df02099d95ea45945840d93af",
+      "validators/scheduledReport.js": "971429cb1b498ad3d5d91341ba8901dc7985dd2aaf1cf9173cdb1582165f4ea2"
+    }
+  }
+}

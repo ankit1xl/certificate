@@ -1,0 +1,113 @@
+{
+  "feature": "global-header",
+  "version": "1.0.0",
+  "marker": "featureos:global-header@1.0.0",
+  "files": [
+    "public/display.js",
+    "src/App.jsx",
+    "src/components/header/Breadcrumb.jsx",
+    "src/components/header/ColourPicker.jsx",
+    "src/components/header/Dialog.jsx",
+    "src/components/header/Display.jsx",
+    "src/components/header/Header.jsx",
+    "src/components/header/Mark.jsx",
+    "src/components/header/Notifications.jsx",
+    "src/components/header/Palette.jsx",
+    "src/components/header/Popover.jsx",
+    "src/components/header/Profile.jsx",
+    "src/components/header/Shell.jsx",
+    "src/components/header/Sidebar.jsx",
+    "src/components/header/SignOut.jsx",
+    "src/components/header/crumbs.js",
+    "src/components/header/escape.js",
+    "src/components/header/header.css",
+    "src/components/header/logic.js",
+    "src/components/header/logic.test.js",
+    "src/components/header/modules.js",
+    "src/components/header/storage.js",
+    "src/components/layout/Brand.jsx",
+    "src/components/layout/DashboardLayout.jsx",
+    "src/components/layout/PublicLayout.jsx",
+    "src/context/AuthContext.jsx",
+    "src/context/SiteContext.jsx",
+    "src/index.css",
+    "src/pages/shared/Notifications.jsx",
+    "src/pages/shared/Search.jsx"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "React 19, Vite, Tailwind 4 tokens in src/index.css; light and dark through data-theme",
+    "hashedWith": "sha256sum",
+    "places": [
+      {
+        "place": "All signed-in pages",
+        "file": "src/components/layout/DashboardLayout.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "Public pages",
+        "file": "src/components/layout/PublicLayout.jsx",
+        "status": "PARTIAL",
+        "missing": [
+          "search, bell and profile: signed-in only, by design"
+        ]
+      },
+      {
+        "place": "/student/exam/:id",
+        "file": "src/pages/student/TakeExam.jsx",
+        "status": "SKIPPED",
+        "reason": "Search must not open during an exam"
+      }
+    ],
+    "parts": [
+      {
+        "part": "Header.jsx",
+        "at": "src/components/header/Header.jsx"
+      },
+      {
+        "part": "Palette.jsx",
+        "at": "src/components/header/Palette.jsx"
+      },
+      {
+        "part": "Display.jsx",
+        "at": "src/components/header/Display.jsx"
+      },
+      {
+        "part": "display.js",
+        "at": "public/display.js"
+      }
+    ],
+    "hashes": {
+      "public/display.js": "eaf7655e99a26d1bed7f36843d5da595d04577ad4d616133d050a835ca74dc4e",
+      "src/App.jsx": "da65cf527feb1f0033d3c9d2b0edcc1adf20f9c4ad16af5bee0a6a61ae802e47",
+      "src/components/header/Breadcrumb.jsx": "4aa2e7aeec4e0393f43d499459ea18a3e5f3b0a4394017ccb744da3de137b700",
+      "src/components/header/ColourPicker.jsx": "9323827457f7d05839d8d97d2a655454acca21b2a8c4915591be5cc31c47df8a",
+      "src/components/header/Dialog.jsx": "b9566312cd1e4c35993b20b2a04060ba62d9af251b3dff9e3964c9ea24c97e0c",
+      "src/components/header/Display.jsx": "2ad8a46e835885dbf5b37b4f911c40f70bee5a93fc58b9b90c8198032fba4c4c",
+      "src/components/header/Header.jsx": "9ba7cb9f510348161022927de9326d7bab69a3fcbfd84ecd80127b276def4962",
+      "src/components/header/Mark.jsx": "4a4c13c617047f22e73f20c4bd021d92c205ba8e6abfc1500bcf9b06013292f6",
+      "src/components/header/Notifications.jsx": "e7886f876390227f5f6dcf704d8bbef9c3f836eb87b8e126537f032cc6c6d290",
+      "src/components/header/Palette.jsx": "ffac57123e33f7078a160180f9fa1bd3477ccb6cf4e7dfb126f6c25a3e1240fe",
+      "src/components/header/Popover.jsx": "ed74c96901438eb3a3ed0135cde699cb483f7fb1a8216699f3ed1468cd007b69",
+      "src/components/header/Profile.jsx": "6f58851193735eb04a142257a2317413186ac6970c4421b2e43d3a5f090aee58",
+      "src/components/header/Shell.jsx": "080e7465977cf1399ed5e0ab8ec602052c29d05508b1394e19a2da81e153eab0",
+      "src/components/header/Sidebar.jsx": "61ac1ef1aa97083a6e59b3194c47c177cbf26cc882ef0a682bd0b755efc984a5",
+      "src/components/header/SignOut.jsx": "52881a21df2238262c3b8df018188dfe9f69a91939143a44d566b41afd3267b3",
+      "src/components/header/crumbs.js": "f58b3c467f06073b32fd63423cb7274234c969e65bba1e42b200923e6b853153",
+      "src/components/header/escape.js": "ef502c46f36bee305d1a2b9a77e8ef617edc3c59ff726a9d286f4f248665808d",
+      "src/components/header/header.css": "9fb4ac66966489dc8c05297a85f710cfa7b728fa5a82f96036b8c7a115df90da",
+      "src/components/header/logic.js": "6e349baf2fc0f5c7c9476104ee80417f54e1ec5cc8a420689994884f96e16580",
+      "src/components/header/logic.test.js": "e9480a443d0bea2cc9f6bef93fcf1f48f6e98a8c4c0586927191731ae7f60fdb",
+      "src/components/header/modules.js": "22bdfb22fc97b07c4ba53f294f0ef529b9fc70132656cd1d1c141d74ddb12de8",
+      "src/components/header/storage.js": "8c4e1fc0d52ceae2f0a9ae9887646cc1f826f320ba6b1cc726bd5bf68e604a41",
+      "src/components/layout/Brand.jsx": "b318f5cff293b504783eda9c34539b9c82b9978bb6f5ef6130c568771cc56ddf",
+      "src/components/layout/DashboardLayout.jsx": "5cfadc42b112ab6d0b0eea3b8caea12ef5c0fb913ede7c45963dbaa47554f8fe",
+      "src/components/layout/PublicLayout.jsx": "116bb3784d59af11c39be803bda6dbdfbb484a9c85e360bfbba90bf76ad8af82",
+      "src/context/AuthContext.jsx": "21b3e12908ebcd1e10ff68b0dc1ef28f64f17a1c3154775d86aef3e0cf29d298",
+      "src/context/SiteContext.jsx": "70101d98787b727f6e829eea10f97167d350ff98a9a6d87b185c09a0c004dba9",
+      "src/index.css": "f3fe6a9030ca7f5c4a7d215b9a99627c14f54c5db133dd976d9ae53ae7de479f",
+      "src/pages/shared/Notifications.jsx": "b237d6afa9692353b814f7a5d1a03c9f763cc9d5a22001c6d273fd42f0b2ad06",
+      "src/pages/shared/Search.jsx": "8a55e3d9dc2001e953bab51dcc29c97f89cdec53fc3e299e8e8865da177fb5f4"
+    }
+  }
+}

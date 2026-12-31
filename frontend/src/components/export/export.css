@@ -1,0 +1,74 @@
+/* featureos:export-anywhere@1.0.1 */
+/* The preview is dark in both themes, so its document reads as another application's window. These are the guide's own colours. */
+.export-shell {
+  --bg: #0f1419; --surface: #161b22; --sunken: #262d37; --line: #262d37; --field: #6e7781; --text: #e6edf3; --muted: #9aa5b1;
+  --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: rgb(37 99 235 / 0.18); --on-primary: #ffffff;
+  color-scheme: dark;
+  :focus-visible { outline-color: #7aa7fb; }
+  .peer:focus-visible + * { outline-color: #7aa7fb; }
+}
+.export-file { margin: 0 16px; padding: 8px 14px; border-radius: 8px 8px 0 0; background: #1a7f4b; color: #ffffff; font-size: 14px; overflow-wrap: anywhere; }
+.export-document { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0 16px; overflow: hidden; border-radius: 0 0 8px 8px; }
+
+/* The document itself is a picture of a file, so it is always light. */
+.export-document {
+  --bg: #ffffff; --surface: #ffffff; --sunken: #f3f4f6; --line: #d9dde3; --field: #8a94a3; --text: #1f2733; --muted: #5a6472; --primary: #1d4ed8; --primary-soft: #eef4fe;
+  color-scheme: light; background: #ffffff; color: #1f2733; font-size: 13px;
+  :focus-visible { outline-color: #2563eb; }
+
+  .export-pane { position: relative; flex: 1; min-height: 0; overflow: auto; outline-offset: -2px; }
+  .export-wait { display: grid; place-items: center; padding: 24px; color: #5a6472; }
+  .export-desk { padding: 16px; background: #dfe3e8; }
+  .export-paper { background: #ffffff; box-shadow: 0 1px 6px rgb(15 23 42 / 0.25); }
+  .export-note { position: sticky; left: 0; width: fit-content; max-width: 100%; margin: 0; padding: 14px 16px; color: #1f2733; font-weight: 600; }
+
+  .x-bar { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid #d9dde3; background: #f3f4f6; }
+  .x-bar button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 1px solid #8a94a3; border-radius: 6px; background: #ffffff; font-weight: 600; white-space: nowrap; }
+  .x-bar button[aria-pressed='true'] { border-color: #1d4ed8; background: #eef4fe; color: #1d4ed8; }
+  .x-bar svg, .x-open svg { width: 15px; height: 15px; flex: none; }
+
+  .x-formula { display: flex; align-items: center; border-bottom: 1px solid #d9dde3; background: #ffffff; height: 32px; }
+  .x-name { width: 76px; align-self: stretch; display: grid; place-items: center; margin-right: 10px; border-right: 1px solid #d9dde3; font-weight: 600; }
+  .x-sheet { width: max-content; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  .x-sheet td, .x-sheet th { height: 26px; padding: 2px 6px; overflow: hidden; border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; background: #ffffff; text-overflow: ellipsis; white-space: pre; cursor: cell; }
+  .x-sheet thead { position: sticky; top: 0; z-index: 2; }
+  .x-sheet th { border-bottom: 2px solid #8a94a3; background: #f8fafc; }
+  .x-sheet .x-ref { position: sticky; left: 0; z-index: 1; border-color: #d3d8e0; background: #eef0f3; color: #5a6472; font-weight: 400; text-align: center; cursor: default; }
+  .x-sheet .x-chosen { outline: 2px solid #1a7f4b; outline-offset: -2px; }
+  .x-filter { width: 15px; height: 15px; flex: none; border: 1px solid #8a94a3; border-radius: 2px; background: #ffffff; }
+  .x-tabs { display: flex; overflow-x: auto; border-top: 1px solid #d9dde3; background: #eef0f3; padding: 0 12px; }
+  .x-tabs button { min-height: 36px; padding: 0 16px; border-right: 1px solid #d3d8e0; white-space: nowrap; }
+  .x-tabs button[aria-selected='true'] { border-bottom: 3px solid #1a7f4b; background: #ffffff; font-weight: 700; }
+  .x-tabs button:focus-visible { outline-offset: -3px; }
+
+  .x-code { width: max-content; min-width: 100%; margin: 0; padding: 8px 0; counter-reset: line; font: 13px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; tab-size: 4; }
+  .x-line { position: relative; display: block; padding: 0 16px 0 76px; counter-increment: line; }
+  .x-line::before { content: counter(line); position: absolute; left: 0; width: 44px; color: #5a6472; text-align: right; }
+  .x-header { background: #e4edf7; font-weight: 700; }
+  .x-sep { margin: 0 3px; padding: 0 4px; border: 1px solid #b45309; border-radius: 3px; background: #fffbeb; color: #92400e; font-weight: 700; }
+  .x-key { color: #1d4ed8; }
+  .x-string { color: #166534; }
+  .x-number { color: #9a3412; }
+  .x-word { color: #86198f; }
+  .x-tag { color: #1d4ed8; }
+  .x-note { color: #5a6472; }
+  .x-fold { position: absolute; left: 50px; top: 0; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 4px; }
+  .x-fold svg { width: 15px; height: 15px; }
+
+  .x-grid { width: max-content; border-collapse: collapse; }
+  .x-grid caption { padding-bottom: 8px; font-size: 14px; font-weight: 700; text-align: left; }
+  .x-grid th, .x-grid td { padding: 6px 12px; border: 1px solid #d9dde3; vertical-align: top; max-width: 60ch; overflow-wrap: anywhere; }
+  .x-grid th { font-weight: 600; }
+  .x-grid th:not(.text-right, [style]) { text-align: left; }
+  .x-grid thead th { background: #f3f4f6; white-space: nowrap; }
+  .x-null { color: #5a6472; }
+  .x-open { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; color: #1d4ed8; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+
+  .x-prose { padding: 20px 24px; font-size: 14px; }
+  .x-prose > * + * { margin-top: 14px; }
+  .x-prose [data-level='1'] { font-size: 22px; font-weight: 700; }
+  .x-prose [data-level='2'] { font-size: 18px; font-weight: 700; }
+  .x-prose [data-level] { font-weight: 700; }
+  .x-prose ul { padding-left: 20px; list-style: disc; }
+  .x-prose code { padding: 1px 5px; border-radius: 4px; background: #f3f4f6; font-family: ui-monospace, Consolas, monospace; }
+}

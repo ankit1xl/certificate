@@ -1,0 +1,103 @@
+{
+  "feature": "scheduled-reports-module",
+  "version": "1.0.8",
+  "marker": "featureos:scheduled-reports-module@1.0.8",
+  "files": [
+    "src/components/reports/About.jsx",
+    "src/components/reports/Boundary.jsx",
+    "src/components/reports/ConfirmAddress.jsx",
+    "src/components/reports/Content.jsx",
+    "src/components/reports/Delivery.jsx",
+    "src/components/reports/Dialogs.jsx",
+    "src/components/reports/EmailFrame.jsx",
+    "src/components/reports/Explain.jsx",
+    "src/components/reports/History.jsx",
+    "src/components/reports/LoginFilter.jsx",
+    "src/components/reports/PdfPages.jsx",
+    "src/components/reports/Preview.jsx",
+    "src/components/reports/Recipients.jsx",
+    "src/components/reports/SharedShell.jsx",
+    "src/components/reports/When.jsx",
+    "src/components/reports/Workbook.jsx",
+    "src/components/reports/files.js",
+    "src/components/reports/parts.jsx",
+    "src/components/reports/report.js",
+    "src/components/reports/sheet.js",
+    "src/components/reports/useLeaveGuard.jsx",
+    "src/components/reports/usePosted.js",
+    "src/pages/reports/ReportBuilder.jsx",
+    "src/pages/reports/ScheduledReports.jsx",
+    "src/pages/reports/SharedReport.jsx",
+    "src/pages/reports/StopReport.jsx"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "React 19, Vite, Tailwind 4 tokens in src/index.css; light and dark through data-theme",
+    "hashedWith": "sha256sum",
+    "places": [
+      {
+        "place": "/admin/scheduled-reports",
+        "file": "src/pages/reports/ScheduledReports.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner/scheduled-reports",
+        "file": "src/pages/reports/ScheduledReports.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "report builder",
+        "file": "src/pages/reports/ReportBuilder.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/r/:token",
+        "file": "src/pages/reports/SharedReport.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/r/:token/stop",
+        "file": "src/pages/reports/StopReport.jsx",
+        "status": "FULL"
+      }
+    ],
+    "parts": [
+      {
+        "part": "Preview.jsx",
+        "at": "src/components/reports/Preview.jsx"
+      },
+      {
+        "part": "Workbook.jsx",
+        "at": "src/components/reports/Workbook.jsx"
+      }
+    ],
+    "hashes": {
+      "src/components/reports/About.jsx": "ac9ba24f795fb7e620b03f8e51d468fed759baa24eb45fc4f1038c3ccfd00a4c",
+      "src/components/reports/Boundary.jsx": "a6629d382d3c4690af5345649a551d8e68d51ceab60a08b5fbb3582b4b3f6247",
+      "src/components/reports/ConfirmAddress.jsx": "0330d14c5a72a4b26beb310ff81de1723ee84e98feffa5186a671fe3d75298b1",
+      "src/components/reports/Content.jsx": "6bac8dddb5371c4ebfe540c50a194163ee4c54b7028d983c5c229babd5a4ec9d",
+      "src/components/reports/Delivery.jsx": "d1d10384fa0828f8ad03359943cb0b759a187f97d78b913c8f6df46004763953",
+      "src/components/reports/Dialogs.jsx": "57c3a0d714ed26523bb046c890e5cd313ac1dc651e17f12e1a1408833c0451c1",
+      "src/components/reports/EmailFrame.jsx": "59f90f1dc92d4cdd58778faac4365c1865a597aa6433a564e8fdb16f1633d6eb",
+      "src/components/reports/Explain.jsx": "fd81487e165a5dc62e6347588a1c87562d2817b5577d125d0c9da8ab16645c51",
+      "src/components/reports/History.jsx": "282dce432028f2f7972220152ade20b60b8cf8c72af460eac3dd339a2c83aa7d",
+      "src/components/reports/LoginFilter.jsx": "19309afd580fa7a571c11c9f46201cf171c0a9bcb464e54b8094e9b2b6fc67eb",
+      "src/components/reports/PdfPages.jsx": "16ad7a74b7296d1d96a00b531fb58b6178e7fca8a6a5246c0ece4cc85355f0bb",
+      "src/components/reports/Preview.jsx": "614562770dfad2c44ade0a4c9a62c61cf2eded70ff497895c23a2f85dc386eb9",
+      "src/components/reports/Recipients.jsx": "5425993089338f2713f07305f197c16ac8f339dc76dcecb5fee46def2256732f",
+      "src/components/reports/SharedShell.jsx": "2ed0a7454949206775d736414c4a96d68c7543ae860f193b6905c3f3d5a79ae8",
+      "src/components/reports/When.jsx": "26ca48c5c40fd71dcb4a2ef35af9c55ec82dbc8fe12390cc165dd7989473e9c4",
+      "src/components/reports/Workbook.jsx": "42187a354ec2736b1ff17d312247da0cd6e10f1ff748cc5958e662684870afd1",
+      "src/components/reports/files.js": "bdf80f70ba767557f8ee6619c4ca836fbca4585fd901a20e19fe21d979e30a0a",
+      "src/components/reports/parts.jsx": "632141c3080f522b6c15c09bf39f0fb563a1c231eef86542c2d358d974f5225a",
+      "src/components/reports/report.js": "8b1a393ca17367784d8063efc07956f023913204442ea2fba02d29d978ec4630",
+      "src/components/reports/sheet.js": "71ad5bdc7dfa9fbe64e3b2343e97867b008f190a9323ac6701e3cceeee8cf10a",
+      "src/components/reports/useLeaveGuard.jsx": "aaad3edd452dc1a9fd37aac24863bba0d5fec5b83cacdab6c54c38c728c6ef7f",
+      "src/components/reports/usePosted.js": "552fbb08b4067c9f94fbf1364d7ad6d8790ef458775d0bead7975e5def5ba480",
+      "src/pages/reports/ReportBuilder.jsx": "42e5814021b6f2a8164cfe10ef90139fbc3329a601c7a4f7b7bf8d9cf2315c10",
+      "src/pages/reports/ScheduledReports.jsx": "d2cd6192a25923f803618e0c49104f27d1d8b3cc38478a2b9f9fa8cd39eb7857",
+      "src/pages/reports/SharedReport.jsx": "fef86083eca2a29881ecdf3e2a8a0c04eaccd9e1c5e34b7a3f1bf69ffd1093ea",
+      "src/pages/reports/StopReport.jsx": "51851a4c7c139fdf29782d6b3d49365c65c438c62eeabba1010e9d79da7721ba"
+    }
+  }
+}

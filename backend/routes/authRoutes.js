@@ -1,0 +1,21 @@
+import { Router } from 'express';
+import * as c from '../controllers/authController.js';
+import { authenticate } from '../middleware/authMiddleware.js';
+import { authLimiter } from '../middleware/rateLimitMiddleware.js';
+import { validate } from '../middleware/validationMiddleware.js';
+import { admin, auth as v } from '../validators/index.js';
+import { idParam } from '../validators/common.js';
+
+const r = Router();
+r.post('/login', authLimiter, validate(v.login), c.login);
+r.post('/register', authLimiter, validate(v.register), c.register);
+r.post('/forgot-password', authLimiter, validate(v.forgot), c.forgotPassword);
+r.post('/reset-password', authLimiter, validate(v.reset), c.resetPassword);
+r.post('/refresh', c.refresh);
+r.post('/logout', c.logout);
+r.post('/change-password', authLimiter, authenticate, validate(v.change), c.changePassword);
+r.get('/security', authenticate, c.security);
+r.get('/sessions', authenticate, validate(admin.list), c.devices);
+r.get('/logins', authenticate, validate(admin.list), c.logins);
+r.delete('/sessions/:id', authenticate, validate(idParam), c.revokeSession);
+export default r;

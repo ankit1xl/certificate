@@ -1,0 +1,41 @@
+{
+  "feature": "table-standard-format1",
+  "version": "1.8.2",
+  "marker": "featureos:table-standard-format1@1.8.2",
+  "files": [
+    "services/tables/compile.js",
+    "services/tables/index.js",
+    "services/tables/options.js",
+    "services/tables/sources.js",
+    "tests/tables.test.js",
+    "utils/query.js"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "Express 5, Mongoose 9, Zod 4, plain JavaScript modules; MongoDB",
+    "hashedWith": "sha256sum",
+    "places": [],
+    "parts": [
+      {
+        "part": "index.js",
+        "at": "services/tables/index.js"
+      },
+      {
+        "part": "compile.js",
+        "at": "services/tables/compile.js"
+      },
+      {
+        "part": "sources.js",
+        "at": "services/tables/sources.js"
+      }
+    ],
+    "hashes": {
+      "services/tables/compile.js": "61bbc30e503947e0074382c8f2140b7413d8f6ba75b4dde6f15c19a5d1049e62",
+      "services/tables/index.js": "bb5a30f09d4109eab46dd30054545e24e2701113a77311a19f34bfeba66d772a",
+      "services/tables/options.js": "314b37a61586e5b326bfc98a9620ec2efb68ca2d8be0eef1afd386fa31564b02",
+      "services/tables/sources.js": "3314e8df1dd8ef875b5a93ab41fa3639e9725ae26801fd4db0185222a5f18a07",
+      "tests/tables.test.js": "270c3a7f9a0fe36a3c3416cab8631fa4fa8ff741e522de7a7e28c5f4410da106",
+      "utils/query.js": "afb006f4ab14720f146068518e63086cfd116a69c46d341e715c11a28427e715"
+    }
+  }
+}

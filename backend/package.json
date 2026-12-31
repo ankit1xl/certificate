@@ -1,0 +1,51 @@
+{
+  "name": "certification-platform-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "email:test": "node scripts/test-email.js",
+    "test": "node tests/run.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.10",
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "hyparquet": "^1.35.4",
+    "hyparquet-writer": "^0.18.13",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.14.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.1",
+    "pdfkit": "^0.21.0",
+    "qrcode": "^1.5.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zip-stream": "^7.0.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.3.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1",
+      "unzipper": ">0.12.4"
+    }
+  }
+}

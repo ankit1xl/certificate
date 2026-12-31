@@ -1,0 +1,87 @@
+{
+  "feature": "export-anywhere",
+  "version": "1.0.1",
+  "marker": "featureos:export-anywhere@1.0.1",
+  "files": [
+    "controllers/exportController.js",
+    "models/ExportJob.js",
+    "routes/exportRoutes.js",
+    "services/export/builder-worker.js",
+    "services/export/builders/delimited.js",
+    "services/export/builders/html.js",
+    "services/export/builders/json.js",
+    "services/export/builders/markdown.js",
+    "services/export/builders/parquet.js",
+    "services/export/builders/pdf.js",
+    "services/export/builders/sql.js",
+    "services/export/builders/xlsx.js",
+    "services/export/builders/xml.js",
+    "services/export/builders/zip.js",
+    "services/export/decode.js",
+    "services/export/formats.js",
+    "services/export/index.js",
+    "services/export/jobs.js",
+    "services/export/previews.js",
+    "services/export/run.js",
+    "services/export/source.js",
+    "services/export/summary.js",
+    "services/export/table.js",
+    "services/export/values.js",
+    "services/export/virtual.js",
+    "services/export/zipFile.js",
+    "services/jobs/exports.js",
+    "tests/exports.test.js",
+    "validators/export.js"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "Express 5, Mongoose 9, Zod 4, plain JavaScript modules; MongoDB",
+    "hashedWith": "sha256sum",
+    "places": [],
+    "parts": [
+      {
+        "part": "index.js",
+        "at": "services/export/index.js"
+      },
+      {
+        "part": "source.js",
+        "at": "services/export/source.js"
+      },
+      {
+        "part": "ExportJob.js",
+        "at": "models/ExportJob.js"
+      }
+    ],
+    "hashes": {
+      "controllers/exportController.js": "11d369714c5918b32a2eec6711f9cf1ac781a93d77bc3ff669c3bef1ead7b067",
+      "models/ExportJob.js": "0c3feb084874e69cd4d1e259e3cf3cc8aecbdf5ee2f8dcde66686ac30d5bbf39",
+      "routes/exportRoutes.js": "76e7aa37d94918c16c8b1fdb5c62704bf4d1c6b52445c2905afe90c620bf1320",
+      "services/export/builder-worker.js": "0c79d0d7bae9ab2980334da8bdbf17f0d0982b431d0351ddd73469414b557dc5",
+      "services/export/builders/delimited.js": "ddb7d814baff1b4cdd18115f8e60134eba08164e70898ab8705ecc443cc2af00",
+      "services/export/builders/html.js": "c6c35b883a5563735b096a6b0ab1503806f7b6cd9aab4bd6d03270b71ba42fd8",
+      "services/export/builders/json.js": "a322070487156c5809560580b5260827477c67091b07a23882b28614f3f6004f",
+      "services/export/builders/markdown.js": "a731f8c13b05a1176eecb79b02a34161540d82e939c74a93393b22bec48221f4",
+      "services/export/builders/parquet.js": "b70c5d4e4ca93ead1e47836cce6f04d6fa3e06120591a9cf86e5163b67aaab17",
+      "services/export/builders/pdf.js": "400cb464e7237cadf1618ba5219eca3999e76a9bea1e0bafb3ea44fa2f36e026",
+      "services/export/builders/sql.js": "400feadcaff9fe6e8113cd7d871e81dac0afb8988fcea15d3dc87f5d4712dd45",
+      "services/export/builders/xlsx.js": "5efc3bbcdbc6deae93713427d9715b03f08a38b2dcecfd5f6112095e46b222c6",
+      "services/export/builders/xml.js": "78815e3ae29388eb30575bbb311bacf62b598625d88dff459cee54e240210a28",
+      "services/export/builders/zip.js": "bc9467fa6501b9ca04f11c676c42cc60d38e0527611a3203a6b1bea0f2c85262",
+      "services/export/decode.js": "b2a95a6977a636fa89b1bf00e08d0b7e1a526581713c04764d4b0ba20047d018",
+      "services/export/formats.js": "237337617188bb7e59f482de57c2e5ea4b30f08cf51a40953a3dee12bdf81655",
+      "services/export/index.js": "9310993173966431b59b7e3d78921a6f52d3af0540ada1ab283a8691dc36e4be",
+      "services/export/jobs.js": "b9949ad9d022a52976e75b1ea232ed0cdf89a70fb9d2f26bf9390bd4501521be",
+      "services/export/previews.js": "31324fab7f313a12a09f4f3226196978664d96fe023b3a7cffb6f771654c98d1",
+      "services/export/run.js": "0081e5a51921b0970b0344288333870b12f39b5020e2d0e4fb2a46296dae6298",
+      "services/export/source.js": "0d956b5ae048449231d46a35c343fc599d7c4cc6dd7a3d813ceac9553b532711",
+      "services/export/summary.js": "caecfdbd8abdb41b928cd3b708aff01f5478ea7ccf9ce89ac289307ee1bab3ed",
+      "services/export/table.js": "46eb46033c69d4a70b19f140d852cfb6a7a0f77ee32b85db3fe2b5b4385351eb",
+      "services/export/values.js": "28486937d489707d46af19618e3eca77770c297d9881bc2d6931e47c07b64b68",
+      "services/export/virtual.js": "ad6cd10afea5c908817a816d24a5713647f7d656f18d7136c81f7b9a7801b25a",
+      "services/export/zipFile.js": "1bdc0249e398a6d5c310c0d309342303d81aa9fe9d4e795cd994f98d48d82192",
+      "services/jobs/exports.js": "acfa87c79dc4fd012196c5179564773a85a5948d8bbafadf738e67f59466925e",
+      "tests/exports.test.js": "5fa6c99dbdff509024efa2695e21b13cf0d1663a55d8a67f10d1672b80e65c8e",
+      "validators/export.js": "876b35298358745257086e286ddfb03f831660a557ca4608cced570ea4a44311"
+    }
+  }
+}

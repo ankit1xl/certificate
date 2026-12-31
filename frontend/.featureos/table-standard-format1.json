@@ -1,0 +1,227 @@
+{
+  "feature": "table-standard-format1",
+  "version": "1.8.2",
+  "marker": "featureos:table-standard-format1@1.8.2",
+  "files": [
+    "src/components/SecurityCard.jsx",
+    "src/components/table/BulkBar.jsx",
+    "src/components/table/ColumnsMenu.jsx",
+    "src/components/table/DataTable.jsx",
+    "src/components/table/FiltersDrawer.jsx",
+    "src/components/table/Popover.jsx",
+    "src/components/table/SourceExport.jsx",
+    "src/components/table/filters.js",
+    "src/components/table/useTableState.js",
+    "src/pages/admin/CertificateDetail.jsx",
+    "src/pages/admin/Certificates.jsx",
+    "src/pages/admin/CourseEdit.jsx",
+    "src/pages/admin/Courses.jsx",
+    "src/pages/admin/ExamDetail.jsx",
+    "src/pages/admin/Exams.jsx",
+    "src/pages/admin/Leads.jsx",
+    "src/pages/admin/PartnerDetail.jsx",
+    "src/pages/admin/Partners.jsx",
+    "src/pages/admin/PaymentDetail.jsx",
+    "src/pages/admin/Payments.jsx",
+    "src/pages/admin/Pricing.jsx",
+    "src/pages/admin/Reports.jsx",
+    "src/pages/admin/Settings.jsx",
+    "src/pages/admin/StudentDetail.jsx",
+    "src/pages/admin/Students.jsx",
+    "src/pages/partner/Certificates.jsx",
+    "src/pages/partner/Dashboard.jsx",
+    "src/pages/partner/Payments.jsx",
+    "src/pages/partner/Students.jsx",
+    "src/pages/partner/Upload.jsx",
+    "src/pages/partner/UploadDetail.jsx",
+    "src/pages/partner/Uploads.jsx",
+    "src/pages/student/Dashboard.jsx",
+    "src/pages/student/Results.jsx"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "React 19, Vite, Tailwind 4 tokens in src/index.css; light and dark through data-theme",
+    "hashedWith": "sha256sum",
+    "places": [
+      {
+        "place": "/admin Students",
+        "file": "src/pages/admin/Students.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin StudentDetail",
+        "file": "src/pages/admin/StudentDetail.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Partners",
+        "file": "src/pages/admin/Partners.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin PartnerDetail",
+        "file": "src/pages/admin/PartnerDetail.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Courses",
+        "file": "src/pages/admin/Courses.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin CourseEdit",
+        "file": "src/pages/admin/CourseEdit.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Exams",
+        "file": "src/pages/admin/Exams.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin ExamDetail",
+        "file": "src/pages/admin/ExamDetail.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Certificates",
+        "file": "src/pages/admin/Certificates.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin CertificateDetail",
+        "file": "src/pages/admin/CertificateDetail.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Pricing",
+        "file": "src/pages/admin/Pricing.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Payments",
+        "file": "src/pages/admin/Payments.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin PaymentDetail",
+        "file": "src/pages/admin/PaymentDetail.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Leads",
+        "file": "src/pages/admin/Leads.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Settings",
+        "file": "src/pages/admin/Settings.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/admin Reports",
+        "file": "src/pages/admin/Reports.jsx",
+        "status": "PARTIAL",
+        "missing": [
+          "row selection: rows are totals"
+        ]
+      },
+      {
+        "place": "/partner Dashboard",
+        "file": "src/pages/partner/Dashboard.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner Upload",
+        "file": "src/pages/partner/Upload.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner Uploads",
+        "file": "src/pages/partner/Uploads.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner UploadDetail",
+        "file": "src/pages/partner/UploadDetail.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner Students",
+        "file": "src/pages/partner/Students.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner Payments",
+        "file": "src/pages/partner/Payments.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/partner Certificates",
+        "file": "src/pages/partner/Certificates.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/student Dashboard",
+        "file": "src/pages/student/Dashboard.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/student Results",
+        "file": "src/pages/student/Results.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "Devices and sign-ins",
+        "file": "src/components/SecurityCard.jsx",
+        "status": "FULL"
+      }
+    ],
+    "parts": [
+      {
+        "part": "DataTable.jsx",
+        "at": "src/components/table/DataTable.jsx"
+      },
+      {
+        "part": "FiltersDrawer.jsx",
+        "at": "src/components/table/FiltersDrawer.jsx"
+      }
+    ],
+    "hashes": {
+      "src/components/SecurityCard.jsx": "70b30f57a2e2f66ab3804a45b58c1a4b152acb85f6619f812f6b96fc70066a61",
+      "src/components/table/BulkBar.jsx": "e8a7140d2e50866738c231fbf77a17c03fe826ec61ff5bd7f8485c7e0ca499a0",
+      "src/components/table/ColumnsMenu.jsx": "b97d7bdb0f3a874dea3afdce76874134e932e01001225fd4d505b12f280559d4",
+      "src/components/table/DataTable.jsx": "3c0970e089db2c73aad0f078ad90629cf7e69823f4ff39121cae56de77eb9fd1",
+      "src/components/table/FiltersDrawer.jsx": "66aa3abe3cbbdeebb11069b78cf9b4061a3bdd3a0f10d8b2b459e776697e89f8",
+      "src/components/table/Popover.jsx": "f5de3bd65a7eb6a482254bc81f389b643336e51e61e4197f5337dbe18e656564",
+      "src/components/table/SourceExport.jsx": "ab0fecbd289474cbf8208e9328af7465ba48fc817efbcdd43a8050e291689a22",
+      "src/components/table/filters.js": "43a7fad871863f6ae273b02b7a53d04d6bc3bf4d0422deb768fa0b45d68b6c4e",
+      "src/components/table/useTableState.js": "aa125460586edb03e181a26da688f0f0dff6fcd66ed9a79307c0bba3a8e73f42",
+      "src/pages/admin/CertificateDetail.jsx": "79eee63f0fe95761eb62703fc2c78dd4fbc55ec0b49ec4fbdebded1b256dba04",
+      "src/pages/admin/Certificates.jsx": "15b11501c93849b52d6f79d83e846bb7a29ee8a3b034922fc619570be1b28e3b",
+      "src/pages/admin/CourseEdit.jsx": "9b99cd5408dc308e84eec8d204ba4eba6d3e4deebbb1f70384d3ba064c16629a",
+      "src/pages/admin/Courses.jsx": "2945e1c6972b774165725b1cd7af8f29fb67bc54ff159ffe87a8441c2823687d",
+      "src/pages/admin/ExamDetail.jsx": "63b237b993bec590a75559af056eaa4d11356c5a72388ab8ea01558f0403b361",
+      "src/pages/admin/Exams.jsx": "880d55153b3b7eaf90840df7836c5fd458fd22920779707df1bb2e3f8efefb13",
+      "src/pages/admin/Leads.jsx": "2c5c28a17b9f488df4bff79a5e4f6634309a62ea5d92c7dac9f99d8884f58da3",
+      "src/pages/admin/PartnerDetail.jsx": "7f2693b872a403387396551fb121198e6b3d64f169eb0ecb3a2c847662bd7ab0",
+      "src/pages/admin/Partners.jsx": "74a3d5c7a17c8920dc480399a616d15694606e0cbf5d1f3c18e9252f419b4792",
+      "src/pages/admin/PaymentDetail.jsx": "08917e5cbec6f27f8e794edcc2a1d7e22fc3ebadadff7d28c6e3dad1db583df3",
+      "src/pages/admin/Payments.jsx": "08e295bacdaf9c564678252f69e2d7187084b9110959f970cf82d7fbfad6fbe9",
+      "src/pages/admin/Pricing.jsx": "79718eec7b4466e261176bbaacea30fcfe133c061dc22602a62ed77e49630dc4",
+      "src/pages/admin/Reports.jsx": "c960f8bfef3b8fd973aabebdef546aa3bca95239be97e01caed8223eca16f2e3",
+      "src/pages/admin/Settings.jsx": "cb8be7aa4924108f902af8653dfbff37b83c9bdd6c90e88164f8b616563fdf6c",
+      "src/pages/admin/StudentDetail.jsx": "a710d4e6b05f11705d7d3c2b987022ad60191ed120244cdd2195af2aa2d8591f",
+      "src/pages/admin/Students.jsx": "d96bbe59eddea5e3bdd49a173452fade400384409c2d4d933451749cd0e7d880",
+      "src/pages/partner/Certificates.jsx": "0f1fa375edbe3af76eef3f1cff0be9f7af244ea6b78828cc38a3c6d99fd2b4c2",
+      "src/pages/partner/Dashboard.jsx": "cb8de8e25e6c08a0512e3ddb20ea827869733304b511a3f6774e6fb60d518bf8",
+      "src/pages/partner/Payments.jsx": "0ad225c078dec582dab7ad6b7f3e5b34e0b6d370eb60b7be61951fb3f237b0b7",
+      "src/pages/partner/Students.jsx": "be90545cde5d9faf9cacc0c1694944dc3a5c1e5f634a0c3d565ca0b17aed5361",
+      "src/pages/partner/Upload.jsx": "633d8952b2562ef109bda9055acda0a9cb00d51f8ecb19598e71827958e3503e",
+      "src/pages/partner/UploadDetail.jsx": "50cba8762b4bbc1e800e4bec2951f2b4f57917653fe0ed618f897d8372f07ff5",
+      "src/pages/partner/Uploads.jsx": "712c6666722447bd2409f505537adaf3bd79ff320a1e1ab7a7407323a455bd71",
+      "src/pages/student/Dashboard.jsx": "74dfc185bad9151f1910f68dd7e782a6dbb392951bc096e267bbc37e81f6a722",
+      "src/pages/student/Results.jsx": "fa6561a9e660c8c05ca3efaacc8007d38dfb241bb339716e959f0f4c6bc37ebb"
+    }
+  }
+}

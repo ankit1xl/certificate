@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { api, login, makeAdmin, makeCourse, makePartner, makeStudent, models } from './helpers.js';
+
+const assign = (admin, student, course, certificateTypes) => admin.post(`/api/admin/students/${student._id}/enrollments`).send({ courseId: String(course._id), certificateTypes });
+
+test('full journey: attendance, completion and expert certificates', async () => {
+  const admin = await makeAdmin();
+  const { student, as } = await makeStudent('asha@example.test');
+  const course = await makeCourse();
+  const enrollment = (await assign(admin, student, course, ['attendance', 'completion', 'expert'])).body.data;
+  const types = async () => (await as.get('/api/students/certificates')).body.data.map((c) => c.type).sort();
+  assert.deepEqual(await types(), [], 'nothing on enrollment alone');
+  assert.equal((await admin.post('/api/certificates/generate').send({ enrollmentId: enrollment._id, type: 'completion' })).body.code, 'NOT_ELIGIBLE');
+
+  await admin.put(`/api/admin/enrollments/${enrollment._id}`).send({ sessionsAttended: 7 });
+  assert.deepEqual(await types(), [], '70% is under the 75% threshold');
+  await admin.put(`/api/admin/enrollments/${enrollment._id}`).send({ sessionsAttended: 8 });
+  assert.deepEqual(await types(), ['attendance']);
+
+  for (const m of course.materials) assert.equal((await as.put(`/api/students/courses/${enrollment._id}/materials/${m._id}`).send({ done: true })).status, 200);
+  assert.deepEqual(await types(), ['attendance', 'completion']);
+
+  // expert exam
+  const exam = (await admin.post('/api/admin/exams').send({ course: String(course._id), title: 'Expert', passingPercent: 60, questionCount: 2, durationMinutes: 10, maxAttempts: 2 })).body.data;
+  assert.equal((await admin.put(`/api/admin/exams/${exam._id}`).send({ isPublished: true })).status, 422, 'no questions yet');
+  for (const text of ['Q1', 'Q2']) await admin.post(`/api/admin/exams/${exam._id}/questions`).send({ text, options: ['right', 'wrong'], correctIndex: 0 });
+  assert.equal((await admin.put(`/api/admin/exams/${exam._id}`).send({ isPublished: true })).status, 200);
+  await models.Course.updateOne({ _id: course._id }, { 'eligibility.expert.exam': exam._id });
+
+  const [s1, s2] = await Promise.all([as.post(`/api/students/exams/${exam._id}/start`), as.post(`/api/students/exams/${exam._id}/start`)]);
+  assert.equal(s1.body.data._id, s2.body.data._id, 'double click opens one attempt');
+  assert.ok(!JSON.stringify(s1.body).includes('correctIndex'), 'answers stay on the server');
+  const answer = async (attempt, index) => { for (const q of attempt.questions) assert.equal((await as.put(`/api/students/attempts/${attempt._id}/answer`).send({ questionId: q._id, selectedIndex: index })).status, 200); };
+  await answer(s1.body.data, 1);
+  assert.equal((await as.post(`/api/students/attempts/${s1.body.data._id}/submit`)).body.data.passed, false);
+  assert.deepEqual(await types(), ['attendance', 'completion']);
+
+  // second attempt runs out of time: saved answers are graded automatically
+  const second = (await as.post(`/api/students/exams/${exam._id}/start`)).body.data;
+  await answer(second, 0);
+  await models.ExamAttempt.updateOne({ _id: second._id }, { expiresAt: new Date(Date.now() - 60_000) });
+  assert.equal((await as.put(`/api/students/attempts/${second._id}/answer`).send({ questionId: second.questions[0]._id, selectedIndex: 1 })).status, 409);
+  const graded = (await as.get(`/api/students/attempts/${second._id}`)).body.data;
+  assert.deepEqual([graded.status, graded.percentage, graded.passed], ['auto_submitted', 100, true]);
+  assert.deepEqual(await types(), ['attendance', 'completion', 'expert']);
+  assert.equal((await as.post(`/api/students/exams/${exam._id}/start`)).body.code, 'NO_ATTEMPTS_LEFT');
+  assert.equal(await models.Notification.countDocuments({ template: 'certificateIssued' }), 3);
+});
+
+test('PDF is one A4 landscape page and only its owner or staff can open it', async () => {
+  const cert = await models.Certificate.findOne({ type: 'expert' });
+  assert.match(cert.certificateId, /^CERT-\d{4}-[0-9A-HJKMNP-TV-Z]{8}$/);
+  const url = `/api/certificates/${cert._id}/download`;
+  const owner = await login('asha@example.test');
+  const pdf = await owner.get(url).buffer(true).parse((res, cb) => { const c = []; res.on('data', (d) => c.push(d)); res.on('end', () => cb(null, Buffer.concat(c))); });
+  const raw = pdf.body.toString('latin1');
+  assert.equal(raw.slice(0, 5), '%PDF-');
+  assert.match(raw, /MediaBox \[0 0 841\.89 595\.28\]/);
+  assert.equal(raw.match(/\/Type \/Page\b/g).length, 1);
+  const { as: other } = await makeStudent('other@example.test', 'Other');
+  const { as: partner } = await makePartner('px@example.test', 'PX');
+  assert.equal((await other.get(url)).status, 404);
+  assert.equal((await partner.get(url)).status, 404);
+  assert.equal((await api.get(url)).status, 401);
+});
+
+test('public verification shows the minimum and is logged', async () => {
+  const cert = await models.Certificate.findOne({ type: 'completion' });
+  const ok = (await api.get(`/api/certificates/verify/${cert.certificateId.toLowerCase()}`)).body.data;
+  assert.deepEqual(Object.keys(ok).sort(), ['certificateId', 'courseName', 'issueDate', 'organizationName', 'status', 'studentName', 'type']);
+  assert.equal(ok.status, 'valid');
+  assert.equal((await api.get('/api/certificates/verify/CERT-2026-NOPE0000')).body.data.status, 'invalid');
+  assert.equal(await models.VerificationLog.countDocuments(), 2);
+});
+
+test('revoke and reissue', async () => {
+  const admin = await login('root@example.test');
+  const cert = await models.Certificate.findOne({ type: 'completion' });
+  await admin.post(`/api/certificates/${cert._id}/revoke`).send({ reason: 'Name typo' });
+  const revoked = (await api.get(`/api/certificates/verify/${cert.certificateId}`)).body.data;
+  assert.equal(revoked.status, 'revoked');
+  assert.ok(!('studentName' in revoked) && !('revokedReason' in revoked));
+  await admin.put(`/api/admin/enrollments/${cert.enrollment}`).send({ sessionsAttended: 9 });
+  assert.equal(await models.Certificate.countDocuments({ type: 'completion' }), 1, 'a revoked certificate is not silently re-created');
+  const results = await Promise.all([1, 2].map(() => admin.post(`/api/certificates/${cert._id}/reissue`).send({ reason: 'Fixed' })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409], 'double click reissues once');
+  assert.equal(await models.Certificate.countDocuments({ type: 'completion', isCurrent: true, status: 'valid' }), 1);
+  assert.ok(await models.AuditLog.exists({ action: 'certificate.reissued' }));
+});
+
+test('simultaneous triggers create one certificate', async () => {
+  const { issueEligible } = await import('../services/certificateService.js');
+  const { student } = await makeStudent('race@example.test');
+  const course = await makeCourse();
+  const e = await models.Enrollment.create({ student: student._id, course: course._id, source: 'admin', status: 'completed', entitlements: [{ certificateType: 'completion', status: 'active' }] });
+  await Promise.all(Array.from({ length: 8 }, () => issueEligible(e._id)));
+  assert.equal(await models.Certificate.countDocuments({ student: student._id }), 1);
+});
+
+test('templates: preview, colour validation, image checks and LinkedIn links', async () => {
+  const admin = await login('root@example.test');
+  const list = (await admin.get('/api/admin/certificate-templates')).body.data;
+  assert.equal(list.length, 3);
+  const { layout, title, preamble, body, primaryColor, accentColor } = list[0];
+  const form = { layout, title, preamble, body, primaryColor, accentColor };
+  assert.equal((await admin.post(`/api/admin/certificate-templates/${list[0].type}/preview`).send(form)).headers['content-type'], 'application/pdf');
+  assert.equal((await admin.put(`/api/admin/certificate-templates/${list[0].type}`).send({ ...form, primaryColor: 'red' })).status, 422);
+  assert.equal((await admin.post('/api/admin/settings/logo').attach('file', Buffer.from('<svg/>'), 'logo.png')).status, 415);
+  const owner = await login('asha@example.test');
+  const [c] = (await owner.get('/api/students/certificates')).body.data;
+  assert.ok(c.linkedInShareUrl.startsWith('https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcerts.example.test%2Fverify%2FCERT-'));
+  assert.ok(!decodeURIComponent(c.linkedInProfileUrl).includes('Asha'));
+});
+
+test('names in Indian scripts and very long names stay on one page with the right font', async () => {
+  const { renderCertificate } = await import('../services/pdfService.js');
+  const { default: templates } = await import('../templates/certificates/defaults.js');
+  const template = templates.find((t) => t.type === 'completion');
+  const make = async (studentName, courseName) => (await renderCertificate({ certificateId: 'CERT-2026-TEST0000', studentName, courseName, organizationName: 'संस्था Org', issueDate: new Date() }, template)).toString('latin1');
+  const hindi = await make('अनन्या क्षेत्री', 'सुरक्षा Safety');
+  assert.match(hindi, /NotoSerifDevanagari/);
+  assert.match(await make('Łukasz Žižek', 'Safety'), /DejaVuSerif/);
+  for (const pdf of [hindi, await make('A'.repeat(120), 'Course '.repeat(28))]) assert.equal(pdf.match(/\/Type \/Page\b/g).length, 1);
+});
+
+test('starting an exam many times at once opens one attempt, even when only one is allowed', async () => {
+  const { startExam } = await import('../services/examService.js');
+  for (let i = 0; i < 5; i += 1) {
+    const { student } = await makeStudent(`race${i}@example.test`);
+    const course = await makeCourse();
+    await models.Enrollment.create({ student: student._id, course: course._id, source: 'admin', status: 'active', entitlements: [{ certificateType: 'expert', status: 'active' }], progressPercent: 100, attendancePercent: 100 });
+    const exam = await models.Exam.create({ title: `Race ${i}`, course: course._id, durationMinutes: 10, passingPercent: 50, questionCount: 1, maxAttempts: 1, isPublished: true });
+    await models.Question.create({ exam: exam._id, text: 'Q', options: ['a', 'b'], correctIndex: 0, marks: 1 });
+    const opened = await Promise.all(Array.from({ length: 8 }, () => startExam(student._id, exam._id)));
+    assert.equal(new Set(opened.map((a) => String(a._id))).size, 1);
+    assert.equal(await models.ExamAttempt.countDocuments({ exam: exam._id }), 1);
+  }
+});

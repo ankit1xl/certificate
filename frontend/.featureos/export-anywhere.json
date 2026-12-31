@@ -1,0 +1,67 @@
+{
+  "feature": "export-anywhere",
+  "version": "1.0.1",
+  "marker": "featureos:export-anywhere@1.0.1",
+  "files": [
+    "src/components/export/Documents.jsx",
+    "src/components/export/ExportButton.jsx",
+    "src/components/export/ExportDialog.jsx",
+    "src/components/export/ExportPreview.jsx",
+    "src/components/export/ExportProvider.jsx",
+    "src/components/export/ExportToast.jsx",
+    "src/components/export/FormatIcon.jsx",
+    "src/components/export/PdfDocument.jsx",
+    "src/components/export/export.css",
+    "src/components/export/formats.js",
+    "src/components/export/tint.js",
+    "src/components/export/useExportJob.js",
+    "src/pages/exports/ExportDownload.jsx"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "React 19, Vite, Tailwind 4 tokens in src/index.css; light and dark through data-theme",
+    "hashedWith": "sha256sum",
+    "places": [
+      {
+        "place": "Every table",
+        "file": "src/components/table/DataTable.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "Dashboards and analytics reports",
+        "file": "src/components/table/SourceExport.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "/exports/:id",
+        "file": "src/pages/exports/ExportDownload.jsx",
+        "status": "FULL"
+      }
+    ],
+    "parts": [
+      {
+        "part": "ExportDialog.jsx",
+        "at": "src/components/export/ExportDialog.jsx"
+      },
+      {
+        "part": "ExportPreview.jsx",
+        "at": "src/components/export/ExportPreview.jsx"
+      }
+    ],
+    "hashes": {
+      "src/components/export/Documents.jsx": "8a8b18a6ed42cd1d0c620f1bd6ebf5114aea923c9facfddc33a9e2e11ca9e026",
+      "src/components/export/ExportButton.jsx": "72c413434733a3017fa243437c82a13590713ff829a1e484a0da11c0b1c987a2",
+      "src/components/export/ExportDialog.jsx": "348c5513fdd01d0b56f2a3152ec19ac8a8dbe830268dbc2a3eeac1f8daf52cc9",
+      "src/components/export/ExportPreview.jsx": "4ba925a339f6b0314ef4687601f97f03858d0a6cd4f38e0b96ffd270a511cd5f",
+      "src/components/export/ExportProvider.jsx": "8e2e63e03a9b68e4b9c3621cce4c86321b920871b80604c3f58a0180283d57f7",
+      "src/components/export/ExportToast.jsx": "ebd6d8c1c4acfb2cc1cddbc9aa2f925838b0049d4b301961e80d4fd8e611ec6c",
+      "src/components/export/FormatIcon.jsx": "53cb3a3f7ca0cada2f3e2c06fa828ffa4f5e92e3c67cc6e40f07999368629f19",
+      "src/components/export/PdfDocument.jsx": "0c52ad7bbf7675d719c5317f37305474d5a836ce0b1366c5dbb6a32194f8d7e9",
+      "src/components/export/export.css": "537f7e068b49486934a5df43370de87ffeaa4647e50d53709ba294e087d5ea33",
+      "src/components/export/formats.js": "1d5b572b53b0ae18cb91f34827668c516d76e43e4a7c5d92b0e0cfd284459d73",
+      "src/components/export/tint.js": "5e7f72f200f6bcdc161bcd018bf550f3afa12eaca6f12ad93cb3157af499ace8",
+      "src/components/export/useExportJob.js": "37812e2689ec5402798fc21ac0150670e4ba4c75342d86195314ca2558892c9d",
+      "src/pages/exports/ExportDownload.jsx": "72f4270513801c923d8bae50e761c8956a3ff38823fef5a3c254cc7e464645a5"
+    }
+  }
+}

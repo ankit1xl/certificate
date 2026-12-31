@@ -1,0 +1,63 @@
+{
+  "feature": "global-header",
+  "version": "1.0.0",
+  "marker": "featureos:global-header@1.0.0",
+  "files": [
+    "controllers/headerController.js",
+    "models/SearchDocument.js",
+    "models/UserNotification.js",
+    "routes/headerRoutes.js",
+    "services/jobs/header.js",
+    "services/notifyService.js",
+    "services/search/index.js",
+    "services/search/indexer.js",
+    "services/search/normalize.js",
+    "services/search/providers.js",
+    "services/search/query.js",
+    "tests/header.test.js",
+    "validators/header.js"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "project": "Express 5, Mongoose 9, Zod 4, plain JavaScript modules; MongoDB",
+    "hashedWith": "sha256sum",
+    "places": [],
+    "parts": [
+      {
+        "part": "index.js",
+        "at": "services/search/index.js"
+      },
+      {
+        "part": "notifyService.js",
+        "at": "services/notifyService.js"
+      },
+      {
+        "part": "headerController.js",
+        "at": "controllers/headerController.js"
+      },
+      {
+        "part": "SearchDocument.js",
+        "at": "models/SearchDocument.js"
+      },
+      {
+        "part": "UserNotification.js",
+        "at": "models/UserNotification.js"
+      }
+    ],
+    "hashes": {
+      "controllers/headerController.js": "a84d057ac29185dc283569e823c3ab6bdb2a94f1f365e9675aa74bde301e4cb9",
+      "models/SearchDocument.js": "420024c78bba417966de3c04d600c7cd5ffcbaccf95eeab85665630fd052234d",
+      "models/UserNotification.js": "8e85e4766b93877f2503ed464e8c152fdb4c0e82a9c349e2a2d1596f072fccb0",
+      "routes/headerRoutes.js": "2fc00a91e4f843ff2ff4067929afd1b3055c2c13a7418e3eefd6853f56252b49",
+      "services/jobs/header.js": "44e3b0e737177ca9b3981a301b5660312dbfd2113fc3203e3a011e4c94e68579",
+      "services/notifyService.js": "be3fe9e4b16cba8df1ea7b81b1f4a810b78c3a9db0e4b6bf67ffec5cf3c4087e",
+      "services/search/index.js": "16dd860a6a87c5855c0a1e6d5e07b297a9855fe82ec6821be0cf84fe141e6945",
+      "services/search/indexer.js": "480be144204257c5f7f9b5ba762a4d416de36a755a254f3efe923855e362560b",
+      "services/search/normalize.js": "cf41123093bc6be1f1f3627e91f762a7eb85cfff07ddcef76cbd3424382bb58b",
+      "services/search/providers.js": "dd5d251f91b9bb1c3ae9eebef0627568afa1d39369bdd8f85193547acbc9a108",
+      "services/search/query.js": "5bb65cedec030a842d8448ab1ad7dd442f7c05153ba552dd76eaa463bb6d4512",
+      "tests/header.test.js": "415fd2212510eb7d698b1dc97a1a79542fa61ad1843b115f03b6d18387620913",
+      "validators/header.js": "0774317264ec6101c2d61f282bdecb8c3778f06de9d6a645807eceebbe660f98"
+    }
+  }
+}
