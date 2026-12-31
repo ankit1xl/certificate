@@ -1,9 +1,12 @@
 import { useId } from 'react';
+import { useSite } from '@/context/SiteContext';
 import { PICTURES } from './pictures';
 
 /** A decorative scene. first: it is on screen at once, so it loads before the others. */
 export function Scene({ name, first }) {
-  const { large, small, width, height } = PICTURES[name];
+  const { display } = useSite();
+  const { width, height, ...themes } = PICTURES[name];
+  const [large, small] = themes[display.theme === 'dark' ? 'dark' : 'light'];
   return (
     <picture>
       <source media="(max-width: 699px)" srcSet={small} />
