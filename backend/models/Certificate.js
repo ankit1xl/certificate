@@ -20,6 +20,8 @@ const schema = new mongoose.Schema({
   isCurrent: { type: Boolean, default: true },
   replaces: { type: mongoose.ObjectId, ref: 'Certificate' },
   fileKey: String,
+  // Empty on certificates from before designs were kept: those are redrawn with the current template.
+  design: { type: mongoose.ObjectId, ref: 'CertificateDesign' },
   source: { type: String, enum: ['automatic', 'manual', 'reissue'], required: true },
   issuedBy: { type: mongoose.ObjectId, ref: 'User' },
 }, { timestamps: true });

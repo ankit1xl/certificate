@@ -113,6 +113,48 @@ test('templates: preview, colour validation, image checks and LinkedIn links', a
   assert.ok(!decodeURIComponent(c.linkedInProfileUrl).includes('Asha'));
 });
 
+test('own design: places, checks, background, and issued certificates keep their look', async () => {
+  const admin = await login('root@example.test'); const url = '/api/admin/certificate-templates/completion';
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const load = async () => (await admin.get('/api/admin/certificate-templates')).body.data.find((t) => t.type === 'completion');
+  const first = await load();
+  assert.ok(first.standard.qr.w === 88 && first.required.includes('qr') && !('signatureKey' in first) && !('backgroundKey' in first));
+  const pick = ({ layout, title, preamble, body, primaryColor, accentColor }) => ({ layout, title, preamble, body, primaryColor, accentColor });
+  const save = (more) => admin.put(url).send({ ...pick(first), ...more });
+  for (const elements of [{ qr: { hidden: true } }, { studentName: { hidden: true } }, { qr: { w: 30 } }, { qr: { y: 560 } }, { title: { x: 700 } }, { title: { size: 2 } }, { title: { color: 'red' } }, { nothing: { x: 1 } }, { title: { url: 'x' } }]) assert.equal((await save({ elements })).status, 422, JSON.stringify(elements));
+  assert.equal((await save({ layout: 'own' })).body.code, 'NO_BACKGROUND');
+  for (const layout of ['classic', 'modern', 'ornate', 'slim', 'band', 'hills', 'plain']) assert.equal((await admin.post(`${url}/preview`).send({ ...pick(first), layout })).status, 200, layout);
+
+  const elements = { title: { x: 60, y: 90, w: 400, size: 30, align: 'left', font: 'sans', italic: true, color: '#aa0000' }, organization: { hidden: true } };
+  assert.equal((await save({ layout: 'slim', elements, extra: 'Licence {{certificateId}}', paperColor: '#fffaf0' })).status, 200);
+  assert.deepEqual((await load()).elements, elements);
+  assert.equal((await admin.post(`${url}/background`).attach('file', Buffer.from('nope'), 'b.png')).status, 415);
+  assert.equal((await admin.post(`${url}/background`).attach('file', Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(60)]), 'b.png')).status, 415);
+  assert.equal((await admin.post(`${url}/background`).attach('file', png, 'b.png')).status, 200);
+  assert.ok((await load()).hasBackground && (await load()).layout === 'slim');
+  assert.equal((await save({ layout: 'own' })).status, 200);
+
+  const { buildPdf, issueCertificate } = await import('../services/certificateService.js');
+  const { default: Design } = await import('../models/CertificateDesign.js');
+  const issue = async (email) => {
+    const { student } = await makeStudent(email); const course = await makeCourse();
+    const e = await models.Enrollment.create({ student: student._id, course: course._id, source: 'admin', status: 'completed', entitlements: [{ certificateType: 'completion', status: 'active' }], progressPercent: 100, attendancePercent: 100 });
+    return (await issueCertificate(e._id, 'completion')).certificate;
+  };
+  const [one, two] = [await issue('design1@example.test'), await issue('design2@example.test')];
+  assert.equal(String(one.design), String(two.design)); // one look is kept once
+  const kept = await Design.findById(one.design).lean();
+  const { readFile } = await import('../services/storageService.js');
+  assert.equal((await admin.post(`${url}/background`).attach('file', png, 'c.png')).status, 200);
+  assert.ok(await readFile(kept.data.backgroundKey)); // still needed by the certificates above
+  assert.equal((await save({ title: 'Another Title', elements: {} })).status, 200);
+  const redrawn = (await buildPdf(await models.Certificate.findById(one._id))).toString('latin1');
+  assert.ok(redrawn.includes(first.title) && !redrawn.includes('Another Title'));
+  const third = await issue('design3@example.test');
+  assert.notEqual(String(third.design), String(one.design));
+  await save({ elements: {}, extra: '', paperColor: '#ffffff' });
+});
+
 test('names in Indian scripts and very long names stay on one page with the right font', async () => {
   const { renderCertificate } = await import('../services/pdfService.js');
   const { default: templates } = await import('../templates/certificates/defaults.js');

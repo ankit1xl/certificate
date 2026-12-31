@@ -1,5 +1,5 @@
 // featureos:table-standard-format1@1.8.2
-import { Building2, Pencil, Plug, Plus, UserCheck, UserX } from 'lucide-react';
+import { BookOpen, Building2, Pencil, Plug, Plus, UserCheck, UserX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
@@ -19,7 +19,7 @@ import LegalCard from './LegalCard';
 const optEmail = z.union([z.literal(''), email]);
 const schema = z.object({ organizationName: text('Organization name', 160), supportEmail: optEmail, supportPhone: optPhone, leadNotificationEmail: optEmail, allowStudentRegistration: z.boolean(), autoIssueCertificates: z.boolean() });
 function GeneralForm({ data, reload }) {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const site = useSite();
   const toast = useToast();
   const manage = can('settings.manage');
@@ -35,6 +35,7 @@ function GeneralForm({ data, reload }) {
       <BrandingCard data={data} manage={manage} onSaved={done} />
       <LegalCard data={data} manage={manage} onSaved={done} />
       <Card icon={Plug} title="Connections"><ul className="space-y-3">{[['Razorpay payments', data.integrations.razorpay, 'Partners cannot pay online until the Razorpay keys are set on the server.'], ['Razorpay webhook', data.integrations.razorpayWebhook, 'Payments are only confirmed while the partner keeps the page open. Set the webhook secret on the server.'], ['Email', data.integrations.email, 'No emails are being sent. Set the SMTP details on the server.']].map(([n, on, t]) => <li key={n} className="flex flex-wrap items-start gap-x-3 gap-y-1"><Badge tone={on ? 'good' : 'warn'}>{on ? 'Connected' : 'Not set up'}</Badge><div className="min-w-0 flex-1"><p className="font-semibold">{n}</p>{!on && <p className="text-sm text-muted">{t}</p>}</div></li>)}</ul></Card>
+      {user.role === 'super_admin' && <Card icon={BookOpen} title="API documentation"><p className="text-muted">For developers who connect another system. Only super admins can read it. Calls you try there change real data.</p><p className="mt-3"><a className="font-semibold text-primary underline underline-offset-4" href="/api/docs" target="_blank" rel="noreferrer">Open the API documentation</a></p></Card>}
     </div>
   );
 }

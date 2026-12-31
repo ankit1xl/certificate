@@ -1,4 +1,5 @@
 // featureos:global-header@1.0.0
+// featureos:draggable-sidebar@1.1.1
 import { Router } from 'express';
 import * as c from '../controllers/headerController.js';
 import { authenticate, loadProfile } from '../middleware/authMiddleware.js';
@@ -11,6 +12,8 @@ const r = Router();
 const signedIn = [authenticate, loadProfile];
 const search = [...signedIn, c.searchOn, searchLimiter];
 r.get('/me', signedIn, c.me);
+r.put('/me/preferences/sidebar-order', authenticate, validate(v.sidebarOrder), c.savePreference('sidebarOrder'));
+r.put('/me/preferences/sidebar-width', authenticate, validate(v.sidebarWidth), c.savePreference('sidebarWidth'));
 r.get('/search/palette', search, validate(v.palette), c.palette);
 r.get('/search/modules', search, c.modules);
 r.get('/search', search, validate(v.search), c.search);

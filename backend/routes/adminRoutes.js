@@ -66,6 +66,7 @@ r.get('/certificate-templates', may('certificates.view'), certs.templates);
 r.put('/certificate-templates/:type', may('certificates.manage'), check(v.certificate.template), certs.updateTemplate);
 r.post('/certificate-templates/:type/preview', may('certificates.view'), check(v.certificate.template), certs.previewTemplate);
 r.post('/certificate-templates/:type/signature', may('certificates.manage'), check(v.certificate.templateType), imageUpload, certs.uploadSignature);
+r.post('/certificate-templates/:type/background', may('certificates.manage'), check(v.certificate.templateType), imageUpload, certs.uploadBackground);
 
 r.get('/pricing', may('pricing.view'), check(v.pricing.list), pricing.list);
 r.post('/pricing', may('pricing.manage'), check(v.pricing.create), pricing.create);

@@ -1,5 +1,6 @@
+// featureos:draggable-sidebar@1.1.1
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { useToast } from '@/context/ToastContext';
 import { api } from './api';
@@ -86,4 +87,10 @@ export function useTitle(title, description) {
     meta('meta[name="description"]', description);
     meta('meta[property="og:description"]', description);
   }, [title, description]);
+}
+
+/** Whether a media query is true right now. */
+export function useMedia(query) {
+  const watch = useCallback((changed) => { const m = matchMedia(query); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed); }, [query]);
+  return useSyncExternalStore(watch, () => matchMedia(query).matches);
 }

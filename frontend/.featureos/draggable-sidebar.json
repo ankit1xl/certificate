@@ -1,0 +1,61 @@
+{
+  "feature": "draggable-sidebar",
+  "version": "1.1.1",
+  "marker": "featureos:draggable-sidebar@1.1.1",
+  "files": [
+    "src/App.jsx",
+    "src/components/header/Sidebar.jsx",
+    "src/components/header/SidebarGrip.jsx",
+    "src/components/header/order.js",
+    "src/components/header/order.test.js",
+    "src/components/header/sidebar.css",
+    "src/components/layout/DashboardLayout.jsx",
+    "src/context/AuthContext.jsx",
+    "src/context/ToastContext.jsx",
+    "src/lib/hooks.js",
+    "src/look/shell.css"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "documentVersions": "The text of the document describes 1.2.0 and is built in full; its closing section asks for the 1.1.1 marker.",
+    "places": [
+      {
+        "place": "Staff area",
+        "file": "src/components/header/Sidebar.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "Partner area",
+        "file": "src/components/header/Sidebar.jsx",
+        "status": "FULL"
+      },
+      {
+        "place": "Student area",
+        "file": "src/components/header/Sidebar.jsx",
+        "status": "FULL"
+      }
+    ],
+    "parts": [
+      {
+        "part": "One arrow per row and heading; whole row and heading drag",
+        "at": "src/components/header/Sidebar.jsx"
+      },
+      {
+        "part": "Reading, merging, moving; both saved shapes",
+        "at": "src/components/header/order.js"
+      },
+      {
+        "part": "Width handle, keys, reset",
+        "at": "src/components/header/SidebarGrip.jsx"
+      },
+      {
+        "part": "Fixed top and account footer",
+        "at": "src/components/header/Sidebar.jsx"
+      },
+      {
+        "part": "Saving one change at a time, per person",
+        "at": "src/context/AuthContext.jsx"
+      }
+    ]
+  }
+}

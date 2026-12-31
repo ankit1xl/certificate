@@ -1,56 +1,54 @@
 import PDFDocument from 'pdfkit';
 import layouts from '../templates/certificates/layouts.js';
-import { drawCentered } from './certificateText.js';
+import { fontOf, INK, MUTED, PAGE, placed } from '../templates/certificates/elements.js';
+import { drawFitted } from './certificateText.js';
 import { certificateQr, verificationUrl } from './qrService.js';
 import { readFile } from './storageService.js';
 
-const INK = '#22303c';
-const MUTED = '#5c6b78';
 const fill = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (m, key) => values[key] ?? m);
+const picture = (key) => (key ? readFile(key) : null);
 
-export async function renderCertificate(cert, template, { logoKey, logoScale = 100 } = {}) {
-  const [qr, logo, signature] = await Promise.all([
-    certificateQr(cert.certificateId), logoKey && readFile(logoKey), template.signatureKey && readFile(template.signatureKey),
+/** design: a template with the logo settings, as kept with every issued certificate (services/certificateService.js). */
+export async function renderCertificate(cert, design) {
+  const [qr, logo, signature, background] = await Promise.all([
+    certificateQr(cert.certificateId), picture(design.logoKey), picture(design.signatureKey), design.layout === 'own' ? picture(design.backgroundKey) : null,
   ]);
   const doc = new PDFDocument({
     size: 'A4', layout: 'landscape', margin: 0,
-    info: { Title: `${template.title} - ${cert.courseName}`, Author: cert.organizationName, Subject: cert.certificateId },
+    info: { Title: `${design.title} - ${cert.courseName}`, Author: cert.organizationName, Subject: cert.certificateId },
   });
   const chunks = [];
   const done = new Promise((resolve, reject) => { doc.on('data', (c) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject); });
 
-  const { width: W, height: H } = doc.page;
-  const primary = template.primaryColor; const accent = template.accentColor;
-  layouts[template.layout](doc, { W, H, primary, accent });
+  const { W, H } = PAGE;
+  if (design.paperColor && design.paperColor !== '#ffffff') doc.rect(0, 0, W, H).fill(design.paperColor);
+  layouts[design.layout](doc, { W, H, primary: design.primaryColor, accent: design.accentColor, background });
 
-  const x = 110; const width = W - x * 2;
-  // A logo above the normal size pushes the text down. There is room for 21 points before the longest text meets the QR code.
-  const logoW = 180 * logoScale / 100; const logoH = 52 * logoScale / 100;
-  const down = logo ? Math.max(0, logoH - 52) : 0;
-  if (logo) doc.image(logo, W / 2 - logoW / 2, 110 + down - logoH, { fit: [logoW, logoH], align: 'center', valign: 'center' });
-  const line = (text, y, options) => drawCentered(doc, text, { x, y, width, ...options });
-  line(cert.organizationName, logo ? 116 + down : 84, { font: 'Helvetica-Bold', size: 13, color: MUTED });
-  line(template.title, 144 + down, { font: 'Times-Bold', size: 38, color: primary });
-  doc.moveTo(W / 2 - 55, 194 + down).lineTo(W / 2 + 55, 194 + down).lineWidth(2).stroke(accent);
-  line(template.preamble, 212 + down, { font: 'Times-Italic', size: 16, color: MUTED });
-  line(cert.studentName, 244 + down, { font: 'Times-BoldItalic', size: 42, color: INK });
-  doc.moveTo(W / 2 - 190, 298 + down).lineTo(W / 2 + 190, 298 + down).lineWidth(0.8).stroke(accent);
-  line(fill(template.body, { courseName: cert.courseName, studentName: cert.studentName, organizationName: cert.organizationName }), 314 + down, { font: 'Times-Roman', size: 17, color: INK, x: x + 20, width: width - 40, maxLines: 3 });
-
-  // Footer: issue date | QR | signature
-  const lineY = 474; const colW = 190; const left = 100; const right = W - left - colW;
-  const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(cert.issueDate);
-  doc.font('Helvetica-Bold').fontSize(12).fillColor(INK).text(date, left, lineY - 20, { width: colW, align: 'center' });
-  if (signature) doc.image(signature, right + 25, lineY - 56, { fit: [colW - 50, 50], align: 'center', valign: 'bottom' });
-  for (const cx of [left, right]) doc.moveTo(cx, lineY).lineTo(cx + colW, lineY).lineWidth(0.8).stroke(MUTED);
-  doc.font('Helvetica').fontSize(10).fillColor(MUTED).text('Date of issue', left, lineY + 7, { width: colW, align: 'center' });
-  line(template.signatoryName || 'Authorized signatory', lineY + 7, { font: 'Helvetica-Bold', size: 10, color: INK, x: right, width: colW });
-  if (template.signatoryTitle) line(template.signatoryTitle, lineY + 21, { font: 'Helvetica', size: 9, color: MUTED, x: right, width: colW });
-  const q = 88;
-  doc.rect(W / 2 - q / 2 - 4, 402 - 4, q + 8, q + 8).fill('#ffffff');
-  doc.image(qr, W / 2 - q / 2, 402, { width: q });
-  doc.font('Helvetica-Bold').fontSize(10).fillColor(INK).text(cert.certificateId, W / 2 - 120, 498, { width: 240, align: 'center' });
-  doc.font('Helvetica').fontSize(7.5).fillColor(MUTED).text(`Verify at ${verificationUrl(cert.certificateId)}`, W / 2 - 170, 513, { width: 340, align: 'center' });
+  const values = { courseName: cert.courseName, studentName: cert.studentName, organizationName: cert.organizationName, certificateId: cert.certificateId };
+  const line = (text, y, options) => drawFitted(doc, text, { y, ...options });
+  const write = (text) => (e) => { if (text) line(text, e.y, { font: fontOf(e), size: e.size, color: e.color, x: e.x, width: e.w, align: e.align, maxLines: e.lines }); };
+  const rule = (e) => doc.moveTo(e.x, e.y).lineTo(e.x + e.w, e.y).lineWidth(e.size).stroke(e.color);
+  const draw = {
+    logo: (e) => { if (logo) doc.image(logo, e.x, e.y, { fit: [e.w, e.w * e.ratio], align: 'center', valign: 'center' }); },
+    organization: write(cert.organizationName), title: write(design.title), titleLine: rule, preamble: write(design.preamble),
+    studentName: write(cert.studentName), nameLine: rule, body: write(fill(design.body, values)), extra: write(fill(design.extra ?? '', values)),
+    date(e) {
+      const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(cert.issueDate);
+      line(date, e.y, { font: 'Helvetica-Bold', size: 12, color: e.color ?? INK, x: e.x, width: e.w });
+      doc.moveTo(e.x, e.y + 20).lineTo(e.x + e.w, e.y + 20).lineWidth(0.8).stroke(MUTED);
+      line('Date of issue', e.y + 27, { font: 'Helvetica', size: 10, color: MUTED, x: e.x, width: e.w });
+    },
+    signature(e) {
+      if (signature) doc.image(signature, e.x + 25, e.y, { fit: [Math.max(20, e.w - 50), 50], align: 'center', valign: 'bottom' });
+      doc.moveTo(e.x, e.y + 56).lineTo(e.x + e.w, e.y + 56).lineWidth(0.8).stroke(MUTED);
+      line(design.signatoryName || 'Authorized signatory', e.y + 63, { font: 'Helvetica-Bold', size: 10, color: e.color ?? INK, x: e.x, width: e.w });
+      if (design.signatoryTitle) line(design.signatoryTitle, e.y + 77, { font: 'Helvetica', size: 9, color: MUTED, x: e.x, width: e.w });
+    },
+    certificateId: write(cert.certificateId), verifyAddress: write(`Verify at ${verificationUrl(cert.certificateId)}`),
+    // Last and on white, so nothing can lie over it and it can always be scanned.
+    qr(e) { doc.rect(e.x - 4, e.y - 4, e.w + 8, e.w + 8).fill('#ffffff'); doc.image(qr, e.x, e.y, { width: e.w }); },
+  };
+  for (const [key, e] of Object.entries(placed(design, { hasLogo: Boolean(logo), logoScale: design.logoScale }))) if (!e.hidden) draw[key](e);
   doc.end();
   return done;
 }

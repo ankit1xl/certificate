@@ -3,8 +3,8 @@ import { Download, Eye, ShieldCheck } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import DataTable from '@/components/table/DataTable';
-import TemplateEditor from '@/components/TemplateEditor';
-import { Button, Card, Loaded, PageHeader, Tabs, Two } from '@/components/ui';
+import TemplateEditor from '@/components/certificate/TemplateEditor';
+import { Button, Card, Confirm, Loaded, PageHeader, Tabs, Two } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
 import { download } from '@/lib/api';
 import { device } from '@/lib/format';
@@ -48,7 +48,9 @@ function Templates() {
   const query = useApi('/admin/certificate-templates');
   const { can } = useAuth();
   const [type, setType] = useState('completion');
-  return <Loaded query={query}>{(list) => { const t = list.find((x) => x.type === type); return <><div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Certificate type">{options(CERT_TYPE).map((o) => <Button key={o.value} size="sm" variant={o.value === type ? 'primary' : 'secondary'} aria-pressed={o.value === type} onClick={() => setType(o.value)}>{o.label}</Button>)}</div><TemplateEditor key={`${type}${t.updatedAt}`} template={t} canManage={can('certificates.manage')} onSaved={query.reload} /></>; }}</Loaded>;
+  const [dirty, setDirty] = useState(false);
+  const [next, setNext] = useState(null); // asked for while there are unsaved changes
+  return <Loaded query={query}>{(list) => { const t = list.find((x) => x.type === type); return <><div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Certificate type">{options(CERT_TYPE).map((o) => <Button key={o.value} size="sm" variant={o.value === type ? 'primary' : 'secondary'} aria-pressed={o.value === type} onClick={() => { if (dirty && o.value !== type) setNext(o.value); else setType(o.value); }}>{o.label}</Button>)}</div><TemplateEditor key={`${type}${t.updatedAt}`} template={t} canManage={can('certificates.manage')} onSaved={query.reload} onDirty={setDirty} />{next && <Confirm title="Leave without saving?" text="The changes to this certificate are not saved yet." action="Leave without saving" danger onConfirm={() => { setType(next); setNext(null); }} onClose={() => setNext(null)} />}</>; }}</Loaded>;
 }
 export default function Certificates() {
   const [params, setParams] = useSearchParams();

@@ -1,4 +1,5 @@
 // featureos:global-header@1.0.0
+// featureos:draggable-sidebar@1.1.1
 import { Award, BookOpen, Building2, CalendarClock, ChartColumn, ClipboardCheck, CreditCard, FileSpreadsheet, GraduationCap, History, IndianRupee, LayoutDashboard, ListChecks, Settings, Upload, UserRound, Users } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
@@ -17,28 +18,29 @@ const page = (name) => { cache[name] ??= lazy(pages[`./pages/${name}.jsx`]); con
 // The name is taken from the path. A page without a file is not found; a test makes sure that no file is missing.
 const infoRoutes = PAGES.map(({ path }) => [path, `public/info/${fileName(path)}`]).filter(([, name]) => pages[`./pages/${name}.jsx`]);
 
-const ADMIN = Object.entries({
-  Manage: [
-    { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, permission: 'reports.view' }, { to: '/admin/students', label: 'Students', icon: Users, permission: 'students.view' },
-    { to: '/admin/partners', label: 'Partners', icon: Building2, permission: 'partners.view' }, { to: '/admin/courses', label: 'Courses', icon: BookOpen, permission: 'courses.view' },
-    { to: '/admin/exams', label: 'Exams', icon: ClipboardCheck, permission: 'exams.view' }, { to: '/admin/certificates', label: 'Certificates', icon: Award, permission: 'certificates.view' },
-  ],
-  Business: [
-    { to: '/admin/pricing', label: 'Pricing & Fees', icon: IndianRupee, permission: 'pricing.view' }, { to: '/admin/payments', label: 'Payments', icon: CreditCard, permission: 'payments.view' },
-    { to: '/admin/leads', label: 'CRM / Leads', icon: ListChecks, permission: 'leads.view' },
-  ],
-  Setup: [
-    { to: '/admin/reports', label: 'Reports', icon: ChartColumn, permission: 'reports.view' }, { to: '/admin/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock, permission: 'reports.view' },
-    { to: '/admin/settings', label: 'Settings', icon: Settings },
-  ],
-}).flatMap(([group, items]) => items.map((n) => ({ ...n, group })));
+// The ids of sections and items are in everybody's saved menu order: never change one, whatever happens to its name or address.
+const ADMIN = [
+  ['manage', 'Manage', [
+    { id: 'dashboard', to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, permission: 'reports.view' }, { id: 'students', to: '/admin/students', label: 'Students', icon: Users, permission: 'students.view' },
+    { id: 'partners', to: '/admin/partners', label: 'Partners', icon: Building2, permission: 'partners.view' }, { id: 'courses', to: '/admin/courses', label: 'Courses', icon: BookOpen, permission: 'courses.view' },
+    { id: 'exams', to: '/admin/exams', label: 'Exams', icon: ClipboardCheck, permission: 'exams.view' }, { id: 'certificates', to: '/admin/certificates', label: 'Certificates', icon: Award, permission: 'certificates.view' },
+  ]],
+  ['business', 'Business', [
+    { id: 'pricing', to: '/admin/pricing', label: 'Pricing & Fees', icon: IndianRupee, permission: 'pricing.view' }, { id: 'payments', to: '/admin/payments', label: 'Payments', icon: CreditCard, permission: 'payments.view' },
+    { id: 'leads', to: '/admin/leads', label: 'CRM / Leads', icon: ListChecks, permission: 'leads.view' },
+  ]],
+  ['setup', 'Setup', [
+    { id: 'reports', to: '/admin/reports', label: 'Reports', icon: ChartColumn, permission: 'reports.view' }, { id: 'scheduled-reports', to: '/admin/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock, permission: 'reports.view' },
+    { id: 'settings', to: '/admin/settings', label: 'Settings', icon: Settings },
+  ]],
+].flatMap(([section, group, items]) => items.map((n) => ({ ...n, section, group })));
 const PARTNER = [
-  { to: '/partner/dashboard', label: 'Dashboard', icon: LayoutDashboard }, { to: '/partner/upload', label: 'Upload Students', icon: Upload }, { to: '/partner/students', label: 'Students', icon: Users },
-  { to: '/partner/payments', label: 'Payments', icon: CreditCard }, { to: '/partner/certificates', label: 'Certificates', icon: Award }, { to: '/partner/uploads', label: 'Upload History', icon: History }, { to: '/partner/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock }, { to: '/partner/profile', label: 'Profile', icon: UserRound },
+  { id: 'dashboard', to: '/partner/dashboard', label: 'Dashboard', icon: LayoutDashboard }, { id: 'upload', to: '/partner/upload', label: 'Upload Students', icon: Upload }, { id: 'students', to: '/partner/students', label: 'Students', icon: Users },
+  { id: 'payments', to: '/partner/payments', label: 'Payments', icon: CreditCard }, { id: 'certificates', to: '/partner/certificates', label: 'Certificates', icon: Award }, { id: 'uploads', to: '/partner/uploads', label: 'Upload History', icon: History }, { id: 'scheduled-reports', to: '/partner/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock }, { id: 'profile', to: '/partner/profile', label: 'Profile', icon: UserRound },
 ];
 const STUDENT = [
-  { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard }, { to: '/student/courses', label: 'My Courses', icon: BookOpen }, { to: '/student/exams', label: 'Exams', icon: ClipboardCheck },
-  { to: '/student/results', label: 'Results', icon: FileSpreadsheet }, { to: '/student/certificates', label: 'My Certificates', icon: GraduationCap }, { to: '/student/profile', label: 'Profile', icon: UserRound },
+  { id: 'dashboard', to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard }, { id: 'courses', to: '/student/courses', label: 'My Courses', icon: BookOpen }, { id: 'exams', to: '/student/exams', label: 'Exams', icon: ClipboardCheck },
+  { id: 'results', to: '/student/results', label: 'Results', icon: FileSpreadsheet }, { id: 'certificates', to: '/student/certificates', label: 'My Certificates', icon: GraduationCap }, { id: 'profile', to: '/student/profile', label: 'Profile', icon: UserRound },
 ];
 
 const Waiting = () => <div role="status" aria-label="Loading" className="mx-auto max-w-6xl space-y-4 p-8"><Skeleton className="h-10 w-64" /><Skeleton className="h-64" /></div>;

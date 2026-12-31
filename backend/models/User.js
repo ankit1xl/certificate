@@ -1,3 +1,4 @@
+// featureos:draggable-sidebar@1.1.1
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import env from '../config/env.js';
@@ -18,6 +19,8 @@ const schema = new mongoose.Schema({
   inviteTokenExpires: { type: Date, select: false },
   invitedAt: Date,
   deletedAt: Date,
+  // How this person arranged the menu. Two values that never depend on each other, kept as they were sent: a page reads them, only a move writes them.
+  preferences: { type: new mongoose.Schema({ sidebarOrder: mongoose.Schema.Types.Mixed, sidebarWidth: mongoose.Schema.Types.Mixed }, { _id: false }), select: false },
 }, { timestamps: true });
 
 schema.statics.hashPassword = (plain) => bcrypt.hash(plain, env.isTest ? 4 : 12);

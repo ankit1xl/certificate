@@ -1,5 +1,7 @@
 # API reference
 
+Every endpoint with its parameters, and a page to try them: `/api/docs`. The same as an OpenAPI 3.1 document: `/api/openapi.json`. Only super admins can read them. `API_DOCS=false` switches both off.
+
 Base path `/api`. Send `Authorization: Bearer <accessToken>` on protected routes. The refresh token is an HttpOnly cookie.
 
 Success: `{ success: true, message?, data, meta? }`. Lists add `meta: { total, page, limit, pages }`.
@@ -27,6 +29,7 @@ Lists accept `page`, `limit` (max 100), `search`, `from` and `to` (YYYY-MM-DD) p
 | Method | Path | Notes |
 |---|---|---|
 | GET | /health | Database status |
+| GET | /openapi.json, /docs | The API as an OpenAPI 3.1 document, and the page that shows it. Super admins only. 404 with `API_DOCS=false` |
 | GET | /cron | Runs every background job that is due. Needs `Authorization: Bearer <CRON_SECRET>`: 401 when wrong, 503 when no secret is set. 200 lists each job with `done`, `failed` or `already running`; 500 when any job failed; 202 after 20 seconds, when the work continues |
 | GET | /settings, /logo, /favicon | Organization details, with `maxUploadMb` and `maxImportRows` for uploads. `legal` lists the addresses of the legal pages that are switched on. Add `?v=` with `logoVersion` or `faviconVersion` so browsers can keep the picture |
 | GET | /legal/:key | `text, updatedAt` of privacy, terms or refunds. 404 while the page is switched off |
@@ -135,7 +138,7 @@ All under `/admin`. Reading needs `<module>.view`, changing needs `<module>.mana
 | partners | GET /partners. GET, PUT /partners/:id. POST /partners/:id/status (`status, reason?`). GET, POST /partners/:id/documents/:key (`registration`, `tax` or `other`; needs partners.manage; POST is multipart `file`; every download is logged) |
 | courses | GET, POST /courses. GET, PUT, DELETE (archive) /courses/:id. POST /courses/:id/restore. `learning: { trackVideos, inOrder, readingTime }`, all three together, off by default. `materials[]`: `_id?, title, type` (link, video, text), `url` or `body`, `durationSeconds?` (video, from 5), `quiz?: [{ _id?, text, options, correctIndex }]` (up to 5 questions, 2 to 6 different options). `materials` replaces the whole list: send each `_id` back, or students lose what they finished |
 | exams | GET, POST /exams. GET /exams/results. GET, PUT, DELETE /exams/:id. POST /exams/:id/questions. PUT, DELETE /questions/:id |
-| certificates | GET /certificates, /certificates/export, /certificates/verifications, /certificate-templates. PUT /certificate-templates/:type. POST /certificate-templates/:type/preview, /certificate-templates/:type/signature |
+| certificates | GET /certificates, /certificates/export, /certificates/verifications, /certificate-templates. PUT /certificate-templates/:type. POST /certificate-templates/:type/preview, /certificate-templates/:type/signature, /certificate-templates/:type/background |
 | pricing | GET, POST /pricing. PUT, DELETE /pricing/:id. GET /pricing/:id/history |
 | payments | GET /payments, /payments/:id. POST /payments/:id/offline (`reference`), /payments/:id/refund (`amount, reason`), /payments/:id/cancel |
 | leads | GET /leads, /leads/analytics, /leads/assignees, /leads/export. GET, PUT, DELETE /leads/:id |
@@ -143,10 +146,16 @@ All under `/admin`. Reading needs `<module>.view`, changing needs `<module>.mana
 | super admin only | GET, POST /staff. PUT /staff/:id |
 | detail lists | GET /uploads, /exams/:id/questions, /payments/:id/refunds |
 
+Certificate templates. Besides texts and colours: `layout` (classic, modern, ornate, slim, band, hills, plain, own), `paperColor`, `extra`, and `elements`, only what differs from the standard place: `{ title: { x, y, w, size, color, align, font, bold, italic, hidden } }` in points on a page of 841.89 by 595.28. The student name, course text, QR code and certificate ID cannot be hidden. `GET` also returns `standard`, `required`, `hasBackground` and `hasLogo`
+
+Background: own background, PNG or JPEG up to 2 MB. Used once `layout` is saved as `own`
+
 ## Header (any signed-in role)
 | Method | Path | Notes |
 |---|---|---|
 | GET | /me | Profile for the header, and `searchEnabled` |
+| PUT | /me/preferences/sidebar-order | The person's own menu order: `{ value: { v: 2, groups: [{ g, items: [id] }] } }`, always the whole order. 422 when it is not one; the saved one then stays |
+| PUT | /me/preferences/sidebar-width | `{ value: number }`, kept between 232 and 360. Sign-in and refresh return both under `user.preferences` |
 | GET | /search/palette?q= | Best matches grouped by module |
 | GET | /search | `q, page, sort` and filters. 8 per page with filter counts. `limited` (staff only) is true when the role leaves out some modules; it never depends on the search |
 | GET | /search/modules | Modules the caller can search |

@@ -35,6 +35,7 @@ const schema = z.object({
   BLOB_READ_WRITE_TOKEN: optional,
   BLOB_STORE_ID: optional,
   GLOBAL_SEARCH: z.string().trim().default('true').transform((v) => v.toLowerCase() !== 'false'),
+  API_DOCS: z.string().trim().default('true').transform((v) => v.toLowerCase() !== 'false'),
 });
 
 const parsed = schema.safeParse(process.env);

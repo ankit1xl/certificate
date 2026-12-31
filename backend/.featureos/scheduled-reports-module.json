@@ -62,7 +62,7 @@
       "models/ReportQuota.js": "0d31b9105dce8509c56e9ea4742664cf67b46a15f722bdf2f50e973ed1a16aac",
       "models/ReportSend.js": "8e6504ca63805906a13ee71198013c43cfb7e92e5a597add86846448f483d235",
       "models/ScheduledReport.js": "59824d93f2d271979447307a9dbb31985de9043c6cb041664f68cbbd04b35d67",
-      "routes/scheduledReportRoutes.js": "a672db38ed39ec73d31554e299360d4e5a7f4e4285ee59e909d76f7d8e862dc2",
+      "routes/scheduledReportRoutes.js": "e258c3ba0f7536eccde465b5ef8aaceafda172de9119f596311a8bf61724a96d",
       "services/emailService.js": "ec4d813f627046392c526e42e6ac3c7b3be5d8d678ab7ac0cb830089285a607a",
       "services/jobs/scheduledReports.js": "f261b1ac7fe18e4a32d127d8ac3f8e1723bfe84a1b1666e6008359bbc3d3c8d7",
       "services/scheduledReports/board.js": "7cc13a49434ab7eb7ce57cdc07a7fd271eb45cf827447e96b33457709a0e47c7",

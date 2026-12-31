@@ -124,6 +124,7 @@ const REPORTS = {
     run: async (range) => (await growth(lastMonths(24))).filter((r) => (!range?.$gte || r.month >= monthOf(range.$gte)) && (!range?.$lte || r.month <= monthOf(range.$lte))),
   },
 };
+export const REPORT_KEYS = Object.keys(REPORTS);
 export async function runReport(key, { from, to }) {
   const report = REPORTS[key];
   if (!report) throw notFound('Report');

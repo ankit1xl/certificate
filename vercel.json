@@ -9,7 +9,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 300,
-      "includeFiles": "{backend/assets/**,backend/package.json,backend/services/export/**,frontend/dist/index.html}",
+      "includeFiles": "{backend/assets/**,backend/package.json,backend/services/export/**,backend/openapi/page/**,backend/node_modules/swagger-ui-dist/swagger-ui.css,backend/node_modules/swagger-ui-dist/swagger-ui-bundle.js,frontend/dist/index.html}",
       "excludeFiles": "{backend/.env*,backend/storage/**,backend/tests/**}"
     }
   },

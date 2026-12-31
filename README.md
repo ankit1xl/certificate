@@ -14,6 +14,7 @@ npm run dev:web     # website on http://localhost:5190
 ```
 
 `backend/.env` holds the configuration; `backend/.env.example` explains every variable.
+The API is documented at `/api/docs`, where calls can also be tried. Only super admins can read it. Set `API_DOCS=false` to switch it off.
 The first admin's email and password are `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in that file. Change the password after signing in, then clear it from the file.
 
 ## First steps after signing in as admin
@@ -25,7 +26,7 @@ The first admin's email and password are `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASS
 
 ## Go live
 
-For Vercel, follow [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md). On a server of your own:
+For Vercel, follow [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md). For Docker, follow [docs/DEPLOY-DOCKER.md](docs/DEPLOY-DOCKER.md). On a server of your own without either:
 
 1. Set `NODE_ENV=production`, `APP_URL=https://your-domain` and new secrets. **QR codes contain `APP_URL`, so set the final address before issuing real certificates.**
 2. `npm run build`, then `npm start`. The API serves the website from the same address. LinkedIn previews need this, because the server adds preview tags to `/verify/...` pages.
@@ -51,6 +52,7 @@ backend/   Express + Mongoose: routes > controllers > services > models
 frontend/  React + Tailwind: pages/{public,student,partner,admin,shared,reports,exports}, components, lib
 e2e/       Browser test
 docs/      API reference
+backend/openapi/endpoints.js   the words of /api/docs. A new route needs one line there; everything else is read from the routers
 ```
 
 Rules worth knowing before changing code:

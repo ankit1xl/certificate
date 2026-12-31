@@ -1,3 +1,4 @@
+// featureos:draggable-sidebar@1.1.1
 import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
 import User from '../models/User.js';
@@ -61,11 +62,11 @@ export async function login({ email, password }, client) {
       throw new AppError(403, text, { code: 'PARTNER_NOT_ACTIVE' });
     }
   }
-  await User.updateOne({ _id: user._id }, { lastLoginAt: new Date() });
+  const { preferences } = await User.findOneAndUpdate({ _id: user._id }, { lastLoginAt: new Date() }).select('+preferences').lean();
   await record(true);
   const refreshToken = randomToken(48);
   const session = await Session.create({ user: user._id, tokenHash: sha256(refreshToken), expiresAt: refreshExpiry(), ...client });
-  return { user: user.toPublic(), accessToken: signAccess(user, session), refreshToken };
+  return { user: { ...user.toPublic(), preferences: preferences ?? {} }, accessToken: signAccess(user, session), refreshToken };
 }
 
 export async function refresh(token) {
@@ -90,9 +91,9 @@ export async function refresh(token) {
     }
     refreshToken = null; // Another tab rotated a moment ago and the browser already holds the new cookie.
   }
-  const user = await User.findOne({ _id: session.user, isActive: true, deletedAt: null });
+  const user = await User.findOne({ _id: session.user, isActive: true, deletedAt: null }).select('+preferences');
   if (!user) throw expired();
-  return { user: user.toPublic(), accessToken: signAccess(user, session), refreshToken };
+  return { user: { ...user.toPublic(), preferences: user.preferences ?? {} }, accessToken: signAccess(user, session), refreshToken };
 }
 
 export const logout = (token) => token

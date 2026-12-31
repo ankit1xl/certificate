@@ -1,4 +1,5 @@
 import Certificate from '../models/Certificate.js';
+import CertificateDesign from '../models/CertificateDesign.js';
 import CertificateTemplate from '../models/CertificateTemplate.js';
 import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
@@ -9,7 +10,7 @@ import VerificationLog from '../models/VerificationLog.js';
 import defaults from '../templates/certificates/defaults.js';
 import AppError, { isDuplicateKey, notFound } from '../utils/AppError.js';
 import { audit } from '../utils/audit.js';
-import { hashIp, newCertificateId } from '../utils/crypto.js';
+import { hashIp, newCertificateId, sha256 } from '../utils/crypto.js';
 import env from '../config/env.js';
 import { queueEmail } from './emailService.js';
 import { b, notify } from './notifyService.js';
@@ -19,6 +20,23 @@ import { syncSearch } from './search/index.js';
 import { readFile, saveFile } from './storageService.js';
 
 export const ensureTemplates = () => Promise.all(defaults.map((t) => CertificateTemplate.updateOne({ type: t.type }, { $setOnInsert: t }, { upsert: true })));
+
+const LOOK = ['layout', 'title', 'preamble', 'body', 'extra', 'primaryColor', 'accentColor', 'paperColor', 'elements', 'signatoryName', 'signatoryTitle', 'signatureKey', 'backgroundKey'];
+/** A template with the logo settings: everything the drawing needs. */
+export const designOf = (template, settings) => ({ ...Object.fromEntries(LOOK.map((k) => [k, template[k]]).filter(([, v]) => v !== undefined)), logoKey: settings.logoKey, logoScale: settings.certificateLogoScale });
+async function currentDesign(type) {
+  const [template, settings] = await Promise.all([CertificateTemplate.findOne({ type }).lean(), Setting.current()]);
+  return designOf(template, settings);
+}
+/** Keeps today's look for a new certificate, so it can be drawn again exactly like this in years. */
+async function keepDesign(type) {
+  const data = await currentDesign(type);
+  const hash = sha256(JSON.stringify(data));
+  const keep = () => CertificateDesign.findOneAndUpdate({ hash }, { $setOnInsert: { data } }, { upsert: true, returnDocument: 'after' });
+  return (await keep().catch((err) => { if (isDuplicateKey(err)) return keep(); throw err; }))._id;
+}
+/** A picture that an issued certificate still needs must stay in storage. */
+export const pictureInUse = (key) => CertificateDesign.exists({ $or: ['signatureKey', 'backgroundKey', 'logoKey'].map((k) => ({ [`data.${k}`]: key })) });
 
 /** Returns the list of unmet conditions; an empty list means eligible. */
 export async function unmetConditions(enrollment, course, type) {
@@ -53,9 +71,10 @@ export async function unmetConditions(enrollment, course, type) {
 
 /** Inserts with a fresh ID, retrying on the (one in a trillion) ID clash. The unique index is the final guard. */
 async function insertCertificate(fields) {
+  const design = await keepDesign(fields.type);
   for (let i = 0; i < 5; i += 1) {
     try {
-      return await Certificate.create({ ...fields, certificateId: newCertificateId() });
+      return await Certificate.create({ ...fields, design, certificateId: newCertificateId() });
     } catch (err) {
       if (!isDuplicateKey(err) || !err.keyPattern?.certificateId) throw err;
     }
@@ -64,8 +83,8 @@ async function insertCertificate(fields) {
 }
 
 export async function buildPdf(cert) {
-  const [template, settings] = await Promise.all([CertificateTemplate.findOne({ type: cert.type }), Setting.current()]);
-  const buffer = await renderCertificate(cert, template, { logoKey: settings.logoKey, logoScale: settings.certificateLogoScale });
+  const kept = cert.design && await CertificateDesign.findById(cert.design).lean();
+  const buffer = await renderCertificate(cert, kept?.data ?? await currentDesign(cert.type));
   // The stored copy only saves time, so a storage fault must not keep someone from their certificate.
   try {
     const fileKey = await saveFile(`certificates/${cert.certificateId}.pdf`, buffer);

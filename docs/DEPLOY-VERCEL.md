@@ -61,6 +61,7 @@ For Razorpay, add the webhook `https://your-site/api/payments/webhook`.
 | SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS | yes | Your mail server. Gmail needs an app password |
 | MAIL_FROM | | An address the mail server may send from |
 | RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET | yes | Only for online payments |
+| API_DOCS | | `false` hides the API documentation at `/api/docs` and `/api/openapi.json`. Without it, only super admins can read it |
 
 The rest are listed in `backend/.env.example` and have sensible defaults. After changing a setting, redeploy.
 

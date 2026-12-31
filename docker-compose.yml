@@ -1,0 +1,20 @@
+# Start with:  docker compose up -d --build
+# Needs a file named .env beside this one, with the secrets (docs/DEPLOY-DOCKER.md). Git ignores it.
+services:
+  certificate:
+    build: .
+    image: certificate
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      APP_URL: https://certificate.build1234.com
+      # Cloudflare and the web server in front of the container. Use 1 when only one of them is there.
+      TRUST_PROXY: ${TRUST_PROXY:-2}
+    ports:
+      - "127.0.0.1:5070:5070" # only for the web server on the same machine
+    volumes:
+      - files:/data
+    stop_grace_period: 15s
+volumes:
+  files:

@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { verifyAccess } from '../services/authService.js';
 import AppError from '../utils/AppError.js';
 import { ROLES } from '../utils/constants.js';
+import { noted } from '../utils/noted.js';
 
 const unauthorized = () => new AppError(401, 'Sign in to continue', { code: 'UNAUTHENTICATED' });
 
@@ -22,17 +23,17 @@ async function identify(req) {
   req.sessionId = claims.sid;
   return true;
 }
-export async function authenticate(req, _res, next) {
+export const authenticate = noted(async (req, _res, next) => {
   if (!(await identify(req))) throw unauthorized();
   next();
-}
-export async function optionalAuth(req, _res, next) {
+}, { auth: 'required' });
+export const optionalAuth = noted(async (req, _res, next) => {
   await identify(req);
   next();
-}
+}, { auth: 'optional' });
 
 /** Attaches the profile that scopes every portal query to its owner. */
-export async function loadProfile(req, _res, next) {
+export const loadProfile = noted(async (req, _res, next) => {
   if (req.user?.role === ROLES.STUDENT) {
     req.student = await Student.findOne({ user: req.user._id, deletedAt: null });
     if (!req.student) throw unauthorized();
@@ -41,4 +42,4 @@ export async function loadProfile(req, _res, next) {
     if (!req.partner) throw new AppError(403, 'This partner account is not active', { code: 'PARTNER_NOT_ACTIVE' });
   }
   next();
-}
+}, { profile: true });

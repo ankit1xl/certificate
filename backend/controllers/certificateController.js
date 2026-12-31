@@ -5,6 +5,7 @@ import Certificate from '../models/Certificate.js';
 import CertificateTemplate from '../models/CertificateTemplate.js';
 import Setting from '../models/Setting.js';
 import VerificationLog from '../models/VerificationLog.js';
+import { REQUIRED, standard } from '../templates/certificates/elements.js';
 import { can } from '../middleware/roleMiddleware.js';
 import * as service from '../services/certificateService.js';
 import { buildSheet, XLSX_TYPE } from '../services/excelService.js';
@@ -88,22 +89,32 @@ export const reissue = async (req, res) => { const c = await service.reissueCert
 export const verificationLogs = async (req, res) => paged(res, await querySource('admin-verifications', req, tableQuery(req.valid.query)));
 
 // ---- templates ----
-export const templates = async (_req, res) => ok(res, (await CertificateTemplate.find().lean()).map(({ signatureKey, ...t }) => ({ ...t, hasSignature: Boolean(signatureKey) })));
-export const updateTemplate = async (req, res) => {
-  const template = await CertificateTemplate.findOneAndUpdate({ type: req.valid.params.type }, req.valid.body, { returnDocument: 'after', runValidators: true });
-  await audit(reqCtx(req), 'template.updated', 'CertificateTemplate', template._id, { summary: template.type });
-  ok(res, template, 'Template saved. New certificates will use it.');
+/** Without storage keys, and with the standard places the editor starts from. */
+const templateView = ({ signatureKey, backgroundKey, ...t }, settings) => ({
+  ...t, elements: t.elements ?? {}, hasSignature: Boolean(signatureKey), hasBackground: Boolean(backgroundKey), hasLogo: Boolean(settings.logoKey),
+  standard: standard(t, { hasLogo: Boolean(settings.logoKey), logoScale: settings.certificateLogoScale }), required: REQUIRED,
+});
+export const templates = async (_req, res) => {
+  const [list, settings] = await Promise.all([CertificateTemplate.find().lean(), Setting.current()]);
+  ok(res, list.map((t) => templateView(t, settings)));
 };
+export const updateTemplate = async (req, res) => {
+  const { type } = req.valid.params;
+  if (req.valid.body.layout === 'own' && !(await CertificateTemplate.exists({ type, backgroundKey: { $ne: null } }))) throw new AppError(422, 'Upload your own background first', { code: 'NO_BACKGROUND', details: { layout: 'Upload your own background first' } });
+  const template = await CertificateTemplate.findOneAndUpdate({ type }, req.valid.body, { returnDocument: 'after', runValidators: true }).lean();
+  await audit(reqCtx(req), 'template.updated', 'CertificateTemplate', template._id, { summary: template.type });
+  ok(res, templateView(template, await Setting.current()), 'Template saved. New certificates will use it.');
+};
+const sampleOf = (settings) => ({ certificateId: `${newCertificateId().slice(0, 10)}SAMPLE00`, studentName: 'Student Name', courseName: 'Course Name', organizationName: settings.organizationName, issueDate: new Date() });
 export const previewTemplate = async (req, res) => {
   const [stored, settings] = await Promise.all([CertificateTemplate.findOne({ type: req.valid.params.type }).lean(), Setting.current()]);
-  const sample = { certificateId: `${newCertificateId().slice(0, 10)}SAMPLE00`, studentName: 'Student Name', courseName: 'Course Name', organizationName: settings.organizationName, issueDate: new Date() };
-  await sendBuffer(res.type(PDF), await renderCertificate(sample, { ...stored, ...req.valid.body }, { logoKey: settings.logoKey, logoScale: settings.certificateLogoScale }));
+  await sendBuffer(res.type(PDF), await renderCertificate(sampleOf(settings), service.designOf({ ...stored, ...req.valid.body }, settings)));
 };
 const extension = (first) => ({ 0x89: '.png', 0: '.ico' })[first] ?? '.jpg';
 async function replaceImage(file, oldKey) {
   const key = `branding/${randomToken(12)}${extension(file.buffer[0])}`;
   await saveFile(key, file.buffer);
-  if (oldKey) await removeFile(oldKey);
+  if (oldKey && !(await service.pictureInUse(oldKey))) await removeFile(oldKey);
   return key;
 }
 export const uploadSignature = async (req, res) => {
@@ -112,6 +123,23 @@ export const uploadSignature = async (req, res) => {
   await template.save();
   await audit(reqCtx(req), 'template.signature', 'CertificateTemplate', template._id, { summary: template.type });
   ok(res, null, 'Signature saved');
+};
+/** Tried on a sample first: a damaged picture would otherwise stop every new certificate. */
+export const uploadBackground = async (req, res) => {
+  const [template, settings] = await Promise.all([CertificateTemplate.findOne({ type: req.valid.params.type }), Setting.current()]);
+  const old = template.backgroundKey;
+  const key = await replaceImage(req.file);
+  try {
+    await renderCertificate(sampleOf(settings), service.designOf({ ...template.toObject(), layout: 'own', backgroundKey: key }, settings));
+  } catch {
+    await removeFile(key);
+    throw new AppError(415, 'This picture cannot be used. Save it again as a PNG or JPEG file.', { code: 'FILE_TYPE' });
+  }
+  template.backgroundKey = key; // shown once the design "own" is saved
+  await template.save();
+  if (old && !(await service.pictureInUse(old))) await removeFile(old);
+  await audit(reqCtx(req), 'template.background', 'CertificateTemplate', template._id, { summary: template.type });
+  ok(res, null, 'Background saved');
 };
 export const uploadLogo = async (req, res) => {
   const settings = await Setting.current();

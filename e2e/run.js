@@ -137,6 +137,25 @@ async function lessons(student) {
   await student.getByRole('link', { name: 'Issued' }).waitFor();
 }
 
+/** Refused when signed out or in another account; the admin comes back to it after signing in. */
+async function documentation(student) {
+  step('only the admin reads the API documentation');
+  const outsider = await session('outsider');
+  await outsider.goto(`${URL_}/api/docs`);
+  await outsider.getByText('The API documentation is only for the admin.').waitFor();
+  await inspect(outsider, 'documentation, signed out');
+  await outsider.getByRole('link', { name: 'Sign in as admin' }).click();
+  await outsider.getByLabel('Email').fill('admin@example.test');
+  await outsider.getByLabel('Password').fill(PASS);
+  await button(outsider, 'Sign in').click();
+  await outsider.getByText('/api/admin/students', { exact: true }).or(outsider.getByRole('heading', { name: /^Admin: students/ })).first().waitFor();
+  await outsider.context().close();
+  const studentDocs = await student.context().newPage();
+  await studentDocs.goto(`${URL_}/api/docs`);
+  await studentDocs.getByText('You are signed in with another account.').waitFor();
+  await studentDocs.close();
+}
+
 /** The main menu with mouse and keyboard, the drawer on a phone, and every link in the menu and the footer. */
 async function siteMenu(page) {
   step('visitor uses the menu');
@@ -335,6 +354,7 @@ async function journey() {
   await visitor.getByText('Certificate Revoked').waitFor();
   if (await visitor.getByText('Ananya').count()) problems.push('Revoked page exposes the student name');
 
+  await documentation(student);
   await siteMenu(visitor);
 
   step('admin switches on a legal page');
@@ -420,10 +440,11 @@ try {
   failed = err;
   for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: `${shots}/failure-${browser.contexts().indexOf(c)}.png` }).catch(() => {});
 }
+if (failed) console.error(failed);
 await browser.close();
 server.kill();
-await mongo.stop();
+// A slow database must not hide the result.
+await mongo.stop().catch((e) => console.error(e.message));
 fs.rmSync(storage, { recursive: true, force: true });
-if (failed) console.error(failed);
-console.log(problems.length ? `\n${problems.length} problems:\n${[...new Set(problems)].join('\n')}` : '\nNo problems found');
+console.log(problems.length ? `\n${problems.length} problems:\n${[...new Set(problems)].join('\n')}` : failed ? '\nStopped early, so the rest was not checked' : '\nNo problems found');
 process.exit(failed || problems.length ? 1 : 0);

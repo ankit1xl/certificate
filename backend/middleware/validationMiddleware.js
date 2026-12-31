@@ -1,7 +1,8 @@
 import AppError from '../utils/AppError.js';
+import { noted } from '../utils/noted.js';
 
 /** Parses body/query/params with Zod. Handlers read only req.valid, never raw input. */
-export const validate = (schemas) => (req, _res, next) => {
+export const validate = (schemas) => noted((req, _res, next) => {
   const details = {}; const valid = {};
   for (const [part, schema] of Object.entries(schemas)) {
     const result = schema.safeParse(req[part] ?? {});
@@ -11,7 +12,7 @@ export const validate = (schemas) => (req, _res, next) => {
   if (Object.keys(details).length) throw new AppError(422, Object.values(details)[0], { code: 'VALIDATION', details });
   req.valid = { ...req.valid, ...valid };
   next();
-};
+}, { schemas });
 
 const unsafe = (v) => v !== null && typeof v === 'object'
   && Object.entries(v).some(([k, x]) => k.startsWith('$') || k === '__proto__' || unsafe(x));

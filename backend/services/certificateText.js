@@ -36,8 +36,8 @@ function wrap(doc, text, base, size, width) {
   return lines;
 }
 
-/** Centres text in a box, shrinking it until it fits within maxLines. y is the top of the first line at full size. */
-export function drawCentered(doc, text, { font, size, min = 7, x, y, width, color, maxLines = 1 }) {
+/** Sets text in a box, shrinking it until it fits within maxLines. y is the top of the first line at full size. */
+export function drawFitted(doc, text, { font, size, min = Math.min(7, size), x, y, width, color, align = 'center', maxLines = 1 }) {
   let s = size;
   let lines = wrap(doc, text, font, s, width);
   const fits = () => lines.length <= maxLines && lines.every((l) => total(measure(doc, l, font, s)) <= width);
@@ -45,7 +45,7 @@ export function drawCentered(doc, text, { font, size, min = 7, x, y, width, colo
   const lineHeight = s * 1.3;
   lines.forEach((line, i) => {
     const runs = measure(doc, line, font, s);
-    let cursor = x + (width - total(runs)) / 2;
+    let cursor = x + (width - total(runs)) * { left: 0, center: 0.5, right: 1 }[align];
     for (const run of runs) {
       doc.font(run.font).fontSize(s).fillColor(color).text(run.text, cursor, y + size * 0.8 + i * lineHeight, { lineBreak: false, baseline: 'alphabetic' });
       cursor += run.width;

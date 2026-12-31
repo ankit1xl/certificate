@@ -6,6 +6,7 @@ import { limiter } from '../middleware/rateLimitMiddleware.js';
 import { can, requireRole } from '../middleware/roleMiddleware.js';
 import { validate } from '../middleware/validationMiddleware.js';
 import AppError from '../utils/AppError.js';
+import { noted } from '../utils/noted.js';
 import * as v from '../validators/scheduledReport.js';
 
 const person = (req) => String(req.user._id);
@@ -15,7 +16,7 @@ const TOO_MANY = 'Too many emails in a minute. Wait a moment and try again.';
 const mail = limiter(1, 10, TOO_MANY, { shared: 'report-send', keyGenerator: person });
 const testMail = limiter(1, 10, TOO_MANY, { shared: 'report-test', keyGenerator: person });
 /** Partners always may use their own reports; staff need the permission. */
-const may = (permission) => (req, _res, next) => { if (!req.partner && !can(req.user, permission)) throw new AppError(403, 'You do not have permission to do this', { code: 'FORBIDDEN' }); next(); };
+const may = (permission) => noted((req, _res, next) => { if (!req.partner && !can(req.user, permission)) throw new AppError(403, 'You do not have permission to do this', { code: 'FORBIDDEN' }); next(); }, { permission });
 const manage = may('reports.manage');
 
 /** Signed-in routes, mounted at /api/scheduled-reports. */

@@ -1,0 +1,32 @@
+{
+  "feature": "draggable-sidebar",
+  "version": "1.1.1",
+  "marker": "featureos:draggable-sidebar@1.1.1",
+  "files": [
+    "controllers/headerController.js",
+    "models/User.js",
+    "routes/headerRoutes.js",
+    "services/authService.js",
+    "tests/sidebar.test.js",
+    "validators/header.js"
+  ],
+  "implementedAt": "2026-12-31",
+  "notes": {
+    "documentVersions": "The text of the document describes 1.2.0 and is built in full; its closing section asks for the 1.1.1 marker.",
+    "places": [],
+    "parts": [
+      {
+        "part": "Two separate values on the account",
+        "at": "models/User.js"
+      },
+      {
+        "part": "Checks before saving",
+        "at": "validators/header.js"
+      },
+      {
+        "part": "Given back at sign-in and refresh",
+        "at": "services/authService.js"
+      }
+    ]
+  }
+}

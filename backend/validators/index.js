@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { LONGEST_VIDEO, MAX_REPORT_RANGES } from '../services/lessonRules.js';
 import { CERTIFICATE_TYPES, ENQUIRY_TYPES, LEAD_PRIORITIES, LEAD_STATUSES, PARTNER_STATUSES, PAYMENT_STATUSES, PERMISSIONS, PRICING_KINDS } from '../utils/constants.js';
+import { KEYS, PAGE, QR_MIN, REQUIRED, standard } from '../templates/certificates/elements.js';
+import layouts from '../templates/certificates/layouts.js';
 import * as c from './common.js';
 import { COUNTRIES, DOCUMENT_KEYS } from '../services/partnerDocuments.js';
 
@@ -98,6 +100,24 @@ export const exam = {
 
 const certificateFilters = { type: type.optional(), course: c.id.optional(), partner: c.id.optional(), student: c.id.optional(), status: z.enum(['valid', 'revoked']).optional() };
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'Choose a colour');
+// A point is 0.35 mm. Only changes to the standard place are sent.
+const element = z.strictObject({
+  x: z.number().min(0).max(PAGE.W), y: z.number().min(0).max(PAGE.H - 5), w: z.number().min(20).max(PAGE.W), size: z.number().min(0.5).max(80),
+  color, align: z.enum(['left', 'center', 'right']), font: z.enum(['serif', 'sans']), bold: z.boolean(), italic: z.boolean(), hidden: z.boolean(),
+}).partial();
+const elements = z.strictObject(Object.fromEntries(KEYS.map((k) => [k, element.optional()]))).superRefine((all, ctx) => {
+  const say = (key, message) => ctx.addIssue({ code: 'custom', path: [key], message });
+  const base = standard({});
+  for (const [key, change] of Object.entries(all)) {
+    const e = { ...base[key], ...change };
+    if (e.hidden && REQUIRED.includes(key)) say(key, 'The name, the course text, the QR code and the certificate ID must stay on the certificate');
+    if (e.x + e.w > PAGE.W + 0.5) say(key, 'Part of the certificate lies outside the page. Move it to the left or make it narrower.');
+    if (base[key].kind === 'text' && e.size < 5) say(key, 'Text must have a size of 5 or more');
+  }
+  const qr = { ...base.qr, ...all.qr };
+  if (qr.w < QR_MIN) say('qr', `The QR code must be at least ${QR_MIN} wide, or phones cannot read it from paper`);
+  if (qr.y + qr.w > PAGE.H) say('qr', 'The QR code must lie completely on the page');
+});
 export const certificate = {
   list: { query: c.listQuery(certificateFilters) }, export: { query: c.listQuery({ ...certificateFilters, format: c.format }) },
   generate: { body: z.object({ enrollmentId: c.id, type }) }, reason: { ...c.idParam, body: reason },
@@ -105,8 +125,8 @@ export const certificate = {
   template: {
     params: z.object({ type }),
     body: z.object({
-      layout: z.enum(['classic', 'modern', 'ornate']), title: c.text(80, 'Title'), preamble: c.text(160, 'Opening line'), body: c.text(400, 'Body'),
-      primaryColor: color, accentColor: color, signatoryName: c.optText(120), signatoryTitle: c.optText(120),
+      layout: z.enum(Object.keys(layouts), 'Choose a design'), title: c.text(80, 'Title'), preamble: c.text(160, 'Opening line'), body: c.text(400, 'Body'),
+      primaryColor: color, accentColor: color, paperColor: color.optional(), extra: c.optText(300), signatoryName: c.optText(120), signatoryTitle: c.optText(120), elements: elements.optional(),
     }),
   },
   templateType: { params: z.object({ type }) },

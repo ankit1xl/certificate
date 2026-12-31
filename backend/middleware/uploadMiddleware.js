@@ -2,6 +2,7 @@ import multer from 'multer';
 import path from 'node:path';
 import env from '../config/env.js';
 import AppError from '../utils/AppError.js';
+import { noted } from '../utils/noted.js';
 
 const single = (extensions, maxMb) => {
   const read = multer({
@@ -9,7 +10,7 @@ const single = (extensions, maxMb) => {
     fileFilter: (_req, file, cb) => (extensions.includes(path.extname(file.originalname).toLowerCase())
       ? cb(null, true) : cb(new AppError(415, `Only ${extensions.join(', ')} files are accepted`, { code: 'FILE_TYPE' }))),
   }).single('file');
-  return (req, res, next) => read(req, res, (err) => next(err?.code === 'LIMIT_FILE_SIZE' ? new AppError(413, `The file is too large. The limit is ${maxMb} MB.`, { code: err.code }) : err));
+  return noted((req, res, next) => read(req, res, (err) => next(err?.code === 'LIMIT_FILE_SIZE' ? new AppError(413, `The file is too large. The limit is ${maxMb} MB.`, { code: err.code }) : err)), { upload: { files: ['file'], required: ['file'], extensions, maxMb } });
 };
 
 const starts = (b, ...bytes) => bytes.every((v, i) => b[i] === v);
@@ -35,7 +36,7 @@ export const documentsUpload = (keys) => {
   const max = env.MAX_UPLOAD_MB * 1024 * 1024;
   const tooLarge = () => new AppError(413, `The documents are too large. Together they can have at most ${env.MAX_UPLOAD_MB} MB.`, { code: 'LIMIT_FILE_SIZE' });
   const read = multer({ storage: multer.memoryStorage(), limits: { fileSize: max, files: keys.length, fields: 30, fieldSize: 10_000 } }).fields(keys.map((name) => ({ name, maxCount: 1 })));
-  return (req, res, next) => {
+  return noted((req, res, next) => {
     read(req, res, (err) => {
       if (err) return next(err.code === 'LIMIT_FILE_SIZE' ? tooLarge() : err instanceof multer.MulterError ? new AppError(422, 'The form could not be read. Reload the page and try again.', { code: err.code }) : err);
       const files = Object.entries(req.files ?? {}).map(([key, [file]]) => [key, file]);
@@ -46,7 +47,7 @@ export const documentsUpload = (keys) => {
       req.documents = Object.fromEntries(files);
       return next();
     });
-  };
+  }, { upload: { files: keys, required: [], extensions: PAPERS, maxMb: env.MAX_UPLOAD_MB } });
 };
 const isPicture = (b) => starts(b, 0x89, 0x50, 0x4e, 0x47) || starts(b, 0xff, 0xd8, 0xff);
 export const imageUpload = [single(['.png', '.jpg', '.jpeg'], 2), check(({ buffer: b }) => isPicture(b), 'Upload a PNG or JPEG image')];

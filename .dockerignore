@@ -1,0 +1,22 @@
+# Never in an image: secrets and private files
+**/.env*
+backend/storage
+# Made again inside the image
+**/node_modules
+**/dist
+# Not needed to run
+.git
+.gitignore
+.vercel
+vercel.json
+api
+docs
+e2e
+*.md
+**/*.log
+**/.featureos
+backend/tests
+**/*.test.js
+Dockerfile
+docker-compose.yml
+.dockerignore

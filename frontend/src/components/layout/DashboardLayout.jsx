@@ -1,4 +1,5 @@
 // featureos:global-header@1.0.0
+// featureos:draggable-sidebar@1.1.1
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from '@/components/header/Header';
@@ -14,7 +15,7 @@ import { useApi } from '@/lib/hooks';
 const RAIL = 'cert.sidebarCollapsed';
 const isWide = () => matchMedia('(min-width: 1024px)').matches;
 
-/** The frame of every signed-in page. nav: [{ to, label, icon, permission?, group? }]; look: its styles in src/look. */
+/** The frame of every signed-in page. nav: [{ id, to, label, icon, permission?, section?, group? }], section being the id and group the name of its part of the menu; look: its styles in src/look. */
 export default function DashboardLayout({ nav, home, area, look = null }) {
   const { can } = useAuth();
   const { pathname } = useLocation();
@@ -67,7 +68,7 @@ export default function DashboardLayout({ nav, home, area, look = null }) {
     <ShellProvider value={shell}>
       <div className="flex min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-60 focus:bg-surface focus:p-3">Skip to content</a>
-        <Sidebar nav={allowed} home={home} area={area} rail={rail} open={drawer} onClose={() => setDrawerAt(null)} />
+        <Sidebar catalogue={nav} nav={allowed} home={home} area={area} rail={rail} open={drawer} onClose={() => setDrawerAt(null)} />
         <div className="flex min-w-0 flex-1 flex-col" inert={drawer}>
           <Header area={area} nav={allowed} rail={rail} drawer={drawer} onToggleRail={toggleRail} onOpenDrawer={() => setDrawerAt(pathname)} />
           <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"><div className="look-content mx-auto max-w-6xl"><Suspense fallback={<Skeleton className="h-64" />}><Outlet /></Suspense></div></main>

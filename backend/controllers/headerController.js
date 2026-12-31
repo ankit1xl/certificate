@@ -1,6 +1,8 @@
 // featureos:global-header@1.0.0
+// featureos:draggable-sidebar@1.1.1
 import env from '../config/env.js';
 import Setting from '../models/Setting.js';
+import User from '../models/User.js';
 import * as inbox from '../services/notifyService.js';
 import { modulesFor, searchAll, searchPalette } from '../services/search/index.js';
 import AppError, { notFound } from '../utils/AppError.js';
@@ -13,6 +15,13 @@ export const me = async (req, res) => {
   const settings = req.partner ? null : await Setting.current();
   const company = req.partner ? { id: String(req.partner._id), name: req.partner.organizationName } : { id: settings._id, name: settings.organizationName };
   ok(res, { id: String(_id), name, email, role, avatarUrl: null, company, searchEnabled: env.GLOBAL_SEARCH });
+};
+
+/** The person's own menu. One value at a time, so a problem with one never touches the other. */
+export const savePreference = (key) => async (req, res) => {
+  const { value } = req.valid.body;
+  await User.updateOne({ _id: req.user._id }, { $set: { [`preferences.${key}`]: value } }, { timestamps: false });
+  ok(res, { value });
 };
 
 export function searchOn(_req, _res, next) {

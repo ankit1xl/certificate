@@ -1,4 +1,5 @@
 // featureos:global-header@1.0.0
+// featureos:draggable-sidebar@1.1.1
 import { z } from 'zod';
 import { normalize } from '../services/search/normalize.js';
 import { idParam } from './common.js';
@@ -34,4 +35,12 @@ export const notifications = { query: z.object({
   cursor: z.string().regex(/^\d{1,14}_[a-f\d]{24}$/, 'The page link is not valid').transform((v) => { const [at, id] = v.split('_'); return { at: Number(at), id }; }).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 }) };
+const menuId = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, 'The menu order is not valid').refine((v) => !['brand', 'account'].includes(v), 'The top and the bottom of the menu cannot be moved');
+const once = (list) => new Set(list).size === list.length;
+/** The whole order, with places this person cannot see at the moment. */
+export const sidebarOrder = { body: z.object({ value: z.object({
+  v: z.literal(2, 'The menu order is not valid'),
+  groups: z.array(z.object({ g: menuId, items: z.array(menuId).max(100) })).min(1).max(30),
+}, 'The menu order is not valid').refine(({ groups }) => once(groups.map((s) => s.g)) && once(groups.flatMap((s) => s.items)), 'The menu order names something twice') }) };
+export const sidebarWidth = { body: z.object({ value: z.number('Enter a width').transform((v) => Math.min(360, Math.max(232, Math.round(v)))) }) };
 export { idParam };
