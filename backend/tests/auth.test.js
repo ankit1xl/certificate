@@ -99,14 +99,46 @@ test('deactivating a student ends access immediately', async () => {
 
 test('partner registration needs approval and creates a CRM lead', async () => {
   const admin = await login('root@example.test');
-  const body = { organizationName: 'New Org', contactPerson: 'Lee', email: 'new@example.test', phone: '9876543210', address: 'Street', organizationType: 'College', password: PASSWORD };
-  assert.equal((await api.post('/api/partners/register').send({ ...body, gstNumber: 'bad' })).status, 422);
-  assert.equal((await api.post('/api/partners/register').send(body)).status, 201);
-  assert.equal((await api.post('/api/partners/register').send(body)).status, 409);
+  const body = { organizationName: 'New Org', contactPerson: 'Lee', email: 'new@example.test', phone: '9876543210', address: 'Street', organizationType: 'College', country: 'IN', password: PASSWORD };
+  const PDF = Buffer.from('%PDF-1.4 paper');
+  const apply = (fields = {}, files = { registration: PDF, tax: PDF }) => {
+    const r = api.post('/api/partners/register');
+    for (const [k, v] of Object.entries({ ...body, ...fields })) r.field(k, v);
+    for (const [k, v] of Object.entries(files)) r.attach(k, v, `${k}.pdf`);
+    return r;
+  };
+  assert.equal((await apply({ gstNumber: 'bad' })).status, 422);
+  assert.equal((await apply({ country: 'QQ' })).status, 422);
+  const missing = await apply({}, { registration: PDF });
+  assert.deepEqual([missing.status, missing.body.code, Object.keys(missing.body.details)], [422, 'DOCUMENT_MISSING', ['tax']]);
+  const script = await apply({}, { registration: PDF, tax: Buffer.from('<script>') });
+  assert.deepEqual([script.status, Object.keys(script.body.details)], [415, ['tax']]);
+  assert.equal((await apply({}, { registration: PDF, tax: PDF, surprise: PDF })).status, 422);
+  const huge = Buffer.concat([PDF, Buffer.alloc(3 * 1024 * 1024)]);
+  assert.equal((await apply({}, { registration: huge, tax: huge })).status, 413);
+  assert.equal(await models.Partner.countDocuments({ email: body.email }), 0);
+  assert.equal((await apply()).status, 201);
+  assert.equal((await apply()).status, 409);
+  // A country without its own list needs only the registration, and an Indian GST number is not kept there.
+  assert.equal((await apply({ country: 'IS', email: 'is@example.test', gstNumber: '27ABCDE1234F1Z5' }, { registration: PDF })).status, 201);
+  assert.equal((await models.Partner.findOne({ email: 'is@example.test' })).gstNumber, undefined);
   assert.equal((await api.post('/api/auth/login').send({ email: body.email, password: PASSWORD })).body.code, 'PARTNER_NOT_ACTIVE');
   const partner = await models.Partner.findOne({ email: body.email });
   assert.equal((await admin.post(`/api/admin/partners/${partner._id}/status`).send({ status: 'active' })).status, 200);
-  await login(body.email);
+  const url = `/api/admin/partners/${partner._id}`;
+  const detail = await admin.get(url);
+  assert.equal(detail.body.data.partner.countryName, 'India');
+  assert.deepEqual(detail.body.data.partner.documents.map((d) => d.key), ['registration', 'tax']);
+  assert.ok(!JSON.stringify(detail.body).includes('storageKey'));
+  const paper = await admin.get(`${url}/documents/tax`).buffer(true).parse((res, done) => { const parts = []; res.on('data', (x) => parts.push(x)); res.on('end', () => done(null, Buffer.concat(parts))); });
+  assert.deepEqual([paper.status, paper.headers['content-type'], paper.body.equals(PDF)], [200, 'application/pdf', true]);
+  assert.equal((await admin.get(`${url}/documents/other`)).status, 404);
+  assert.equal((await admin.post(`${url}/documents/other`).attach('file', PDF, 'gst.pdf')).status, 201);
+  assert.equal((await admin.get(`${url}/documents/other`)).status, 200);
+  assert.equal((await admin.get(`${url}/documents/registration`)).status, 200);
+  const own = await login(body.email);
+  assert.equal((await own.get(`${url}/documents/tax`)).status, 403);
+  assert.equal((await api.get(`${url}/documents/tax`)).status, 401);
   assert.equal(await models.Lead.countDocuments({ email: body.email }), 1);
 });
 

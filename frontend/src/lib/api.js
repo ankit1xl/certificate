@@ -48,6 +48,8 @@ export const api = {
   get: (url, params, options) => http.get(url, { params: clean(params), ...options }).then((r) => r.data),
   post: (url, body, options) => http.post(url, body, options).then((r) => r.data),
   put: (url, body) => http.put(url, body).then((r) => r.data),
+  /** For the moment a page closes: the browser still delivers it, and nobody waits for the answer. */
+  last: (url, body) => { fetch(`/api${url}`, { method: 'POST', keepalive: true, credentials: 'include', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` }, body: JSON.stringify(body) }).catch(() => {}); },
   delete: (url) => http.delete(url).then((r) => r.data),
   upload: (url, file) => { const form = new FormData(); form.append('file', file); return http.post(url, form).then((r) => r.data); },
   blob: (url, { params, method = 'get', data } = {}) => http.request({ url, method, data, params: clean(params), responseType: 'blob' }).then((r) => r.data),

@@ -3,10 +3,10 @@ import { Award } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useSite } from '@/context/SiteContext';
 
-/** compact: only the mark shows from 1024px, for the collapsed sidebar. */
-export default function Brand({ to = '/', compact }) {
+/** sub: a second line under the name, shown by the ocean look only. compact: only the mark shows from 1024px, for the collapsed sidebar. */
+export default function Brand({ to = '/', compact, sub }) {
   const { site } = useSite();
-  const text = 'font-serif text-lg leading-tight font-semibold';
+  const text = 'look-brand font-serif text-lg leading-tight font-semibold';
   if (site.hasLogo) {
     const scale = (site.logoScale ?? 100) / 100;
     const height = `min(${2.25 * scale}rem, var(--header-h) - 10px)`;
@@ -20,8 +20,8 @@ export default function Brand({ to = '/', compact }) {
   }
   return (
     <Link to={to} className={`flex min-w-0 items-center gap-2.5 rounded ${text}`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary text-on-primary"><Award className="size-5" aria-hidden /></span>
-      <span className={`truncate ${compact ? 'lg:sr-only' : ''}`}>{site.organizationName}</span>
+      <span className="look-brand-mark grid size-9 shrink-0 place-items-center rounded-md bg-primary text-on-primary"><Award className="size-5" aria-hidden /></span>
+      <span className={`truncate ${compact ? 'lg:sr-only' : ''}`}>{site.organizationName}{sub && <span aria-hidden className="look-brand-sub">{sub}</span>}</span>
     </Link>
   );
 }

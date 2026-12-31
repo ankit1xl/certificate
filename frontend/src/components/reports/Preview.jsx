@@ -31,10 +31,10 @@ export default function Preview({ report, recipients, options, nextRun, savedId 
   const label = TABS.find((t) => t.value === kind).label;
   const save = () => run(() => saveBase64(kind, data), { name: 'save' });
   return (
-    <section aria-label="Preview" className="min-w-0 rounded-lg border border-line bg-surface">
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-1"><h2 className="text-lg font-semibold">Preview</h2><span className="text-sm text-muted">{loading && data ? 'Updating…' : savedId ? 'As it is saved' : 'Updates as you type'}</span></header>
-      <div role="group" aria-label="Preview format" className="flex gap-1 border-b border-line px-3">
-        {TABS.map((t) => <button key={t.value} type="button" aria-pressed={t.value === kind} onClick={() => setKind(t.value)} className={`min-h-11 border-b-2 px-4 font-semibold ${t.value === kind ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'}`}>{t.label}</button>)}
+    <section aria-label="Preview" className="ui-card min-w-0 rounded-lg border border-line bg-surface">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-1"><h2 className="ui-card-title text-lg font-semibold">Preview</h2><span className="text-sm text-muted">{loading && data ? 'Updating…' : savedId ? 'As it is saved' : 'Updates as you type'}</span></header>
+      <div role="group" aria-label="Preview format" className="ui-tabs flex gap-1 border-b border-line px-3">
+        {TABS.map((t) => <button key={t.value} type="button" aria-pressed={t.value === kind} onClick={() => setKind(t.value)} className={`ui-tab min-h-11 border-b-2 px-4 font-semibold ${t.value === kind ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'}`}>{t.label}</button>)}
       </div>
       <p role="status" className="sr-only">{loading || blocked ? '' : error ? `The ${label} preview failed` : `${label} preview is up to date`}</p>
       <div className="p-3" aria-busy={loading}>

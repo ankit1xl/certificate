@@ -12,6 +12,8 @@ const schema = new mongoose.Schema({
   faviconKey: String,
   // Percent of the normal size, on the website and on certificates.
   logoScale: { type: Number, default: 100, min: 50, max: 150 },
+  // Texts of /privacy, /terms and /refunds. See services/legalService.js.
+  legal: Object.fromEntries(['privacy', 'terms', 'refunds'].map((key) => [key, { text: { type: String, maxlength: 40_000 }, published: { type: Boolean, default: false }, updatedAt: Date }])),
   certificateLogoScale: { type: Number, default: 100, min: 50, max: 140 },
 }, { timestamps: true });
 schema.statics.current = function current() {

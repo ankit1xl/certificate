@@ -75,6 +75,15 @@ export function useZodForm(schema, defaultValues) {
   });
   return { ...form, submit };
 }
-export function useTitle(title) {
-  useEffect(() => { if (title) document.title = title; }, [title]);
+const meta = (selector, value) => { const tag = document.head.querySelector(selector); if (tag) tag.content = value; };
+/** The tab title. On public pages the preview tags, made by lib/preview.js, follow it. */
+export function useTitle(title, description) {
+  useEffect(() => {
+    if (!title) return;
+    document.title = title;
+    meta('meta[property="og:title"]', title);
+    if (!description) return;
+    meta('meta[name="description"]', description);
+    meta('meta[property="og:description"]', description);
+  }, [title, description]);
 }

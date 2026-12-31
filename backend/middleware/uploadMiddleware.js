@@ -26,6 +26,28 @@ export const spreadsheetUpload = [single(['.xlsx', '.xls', '.csv'], env.MAX_UPLO
   if (ext === '.xls') return starts(b, 0xd0, 0xcf, 0x11, 0xe0);
   return !b.subarray(0, 8000).includes(0);
 }, 'The file content does not match its type. Save it again as .xlsx or .csv.')];
+const kindOf = (b) => (starts(b, 0x25, 0x50, 0x44, 0x46) ? { ext: 'pdf', type: 'application/pdf' } : starts(b, 0x89, 0x50, 0x4e, 0x47) ? { ext: 'png', type: 'image/png' } : starts(b, 0xff, 0xd8, 0xff) ? { ext: 'jpg', type: 'image/jpeg' } : null);
+const PAPERS = ['.pdf', '.png', '.jpg', '.jpeg'];
+export const documentUpload = [single(PAPERS, env.MAX_UPLOAD_MB), check(({ buffer: b }) => kindOf(b), 'Upload a PDF, PNG or JPEG file'), (req, _res, next) => { req.file.kind = kindOf(req.file.buffer); next(); }];
+
+/** Several named papers with the text fields of a form. Afterwards req.documents is { name: file }. The limit counts for all files together. */
+export const documentsUpload = (keys) => {
+  const max = env.MAX_UPLOAD_MB * 1024 * 1024;
+  const tooLarge = () => new AppError(413, `The documents are too large. Together they can have at most ${env.MAX_UPLOAD_MB} MB.`, { code: 'LIMIT_FILE_SIZE' });
+  const read = multer({ storage: multer.memoryStorage(), limits: { fileSize: max, files: keys.length, fields: 30, fieldSize: 10_000 } }).fields(keys.map((name) => ({ name, maxCount: 1 })));
+  return (req, res, next) => {
+    read(req, res, (err) => {
+      if (err) return next(err.code === 'LIMIT_FILE_SIZE' ? tooLarge() : err instanceof multer.MulterError ? new AppError(422, 'The form could not be read. Reload the page and try again.', { code: err.code }) : err);
+      const files = Object.entries(req.files ?? {}).map(([key, [file]]) => [key, file]);
+      if (files.reduce((sum, [, f]) => sum + f.size, 0) > max) return next(tooLarge());
+      const wrong = files.filter(([, f]) => !kindOf(f.buffer));
+      if (wrong.length) return next(new AppError(415, 'Upload PDF, PNG or JPEG files', { code: 'FILE_TYPE', details: Object.fromEntries(wrong.map(([key]) => [key, 'Upload a PDF, PNG or JPEG file'])) }));
+      for (const [, f] of files) { f.kind = kindOf(f.buffer); f.originalname = path.basename(Buffer.from(f.originalname, 'latin1').toString('utf8')).slice(0, 255); }
+      req.documents = Object.fromEntries(files);
+      return next();
+    });
+  };
+};
 const isPicture = (b) => starts(b, 0x89, 0x50, 0x4e, 0x47) || starts(b, 0xff, 0xd8, 0xff);
 export const imageUpload = [single(['.png', '.jpg', '.jpeg'], 2), check(({ buffer: b }) => isPicture(b), 'Upload a PNG or JPEG image')];
 // No SVG: it can carry scripts.

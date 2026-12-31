@@ -1,0 +1,5 @@
+/* Steps and checklists beside a picture keep their own markers. */
+.info-prose > :is(.info-steps, .info-checks) { list-style: none; padding-left: 0; }
+.info-prose > :is(.info-steps, .info-checks) > li + li { margin-top: 0; }
+/* A table on a sheet has no room for two columns on phones, so the name stands above the value. */
+@media (max-width: 479px) { .info-sheet .info-compare td { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; } }

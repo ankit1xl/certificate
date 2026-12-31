@@ -6,7 +6,7 @@ import { useToast } from '@/context/ToastContext';
 import ColourPicker, { hardToSee } from './ColourPicker';
 import Popover, { linkClass, PanelFoot, PanelHead, ripple } from './Popover';
 
-const { PRESETS, DEFAULTS, PAGE, accentOf, cleanHex, contrast } = window.certDisplay;
+const { PRESETS, DEFAULTS, PAGE, accentKey, accentOf, cleanHex, contrast } = window.certDisplay;
 const SIZES = [['s', 'Small', 'text-[11px]'], ['m', 'Medium', 'text-[14px]'], ['l', 'Large', 'text-[17px]']];
 const SPACINGS = [['compact', 'Compact', 'gap-[2px]'], ['default', 'Default', 'gap-1'], ['roomy', 'Roomy', 'gap-[7px]']];
 const labelOf = (list, key) => list.find(([k]) => k === key)[1];
@@ -35,7 +35,8 @@ function DisplayPanel({ anchor, onClose }) {
   const custom = useRef(null);
   const [picking, setPicking] = useState(false);
   const before = useRef(null); // the accent to put back if the picker is cancelled
-  const { theme, accent, size, density } = display;
+  const { theme, size, density } = display;
+  const accent = accentKey(display); // the preset in use, also when nobody chose one
   const isCustom = accent === 'custom';
   const colour = accentOf(display);
 
@@ -44,7 +45,7 @@ function DisplayPanel({ anchor, onClose }) {
   useEffect(() => { leave.current = restore; });
   useEffect(() => () => leave.current(), []); // the panel can close under the picker
 
-  const openPicker = () => { if (!picking) { before.current = { accent, custom: display.custom }; setPicking(true); } };
+  const openPicker = () => { if (!picking) { before.current = { accent: display.accent, custom: display.custom }; setPicking(true); } };
   const finish = (hex) => {
     if (hex) { before.current = null; setDisplay({ accent: 'custom', custom: hex }); toast.success('Custom colour saved'); } else restore();
     setPicking(false);

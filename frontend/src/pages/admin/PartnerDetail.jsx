@@ -1,5 +1,5 @@
 // featureos:table-standard-format1@1.8.2
-import { Eye } from 'lucide-react';
+import { Award, Building2, CircleCheckBig, Clock, Eye, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
@@ -12,13 +12,15 @@ import { date, money, number } from '@/lib/format';
 import { useAction, useApi, useTitle, useZodForm } from '@/lib/hooks';
 import { CERT_TYPE, options, PURPOSE, STATUS } from '@/lib/labels';
 import { gst, phone, text } from '@/lib/schemas';
+import PartnerDocuments from './PartnerDocuments';
 
-const schema = z.object({ organizationName: text('Organization name', 160), organizationType: text('Organization type', 80), contactPerson: text('Contact person', 120), phone, address: text('Address'), gstNumber: gst });
+const schema = z.object({ organizationName: text('Organization name', 160), organizationType: text('Organization type', 80), contactPerson: text('Contact person', 120), phone, address: text('Address'), country: z.string(), gstNumber: gst });
 function Edit({ partner: p, onClose, onSaved }) {
   const toast = useToast();
-  const { register, submit, formState: { errors, isSubmitting } } = useZodForm(schema, Object.fromEntries(['organizationName', 'organizationType', 'contactPerson', 'phone', 'address', 'gstNumber'].map((k) => [k, p[k] ?? ''])));
-  return <Modal title="Edit partner" onClose={onClose}><form noValidate className="space-y-4" onSubmit={submit(async (v) => { toast.success((await api.put(`/admin/partners/${p._id}`, v)).message); onSaved(); onClose(); })}>
-    <Field label="Organization name" error={errors.organizationName} {...register('organizationName')} /><Field label="Organization type" error={errors.organizationType} {...register('organizationType')} /><Field label="Contact person" error={errors.contactPerson} {...register('contactPerson')} /><Field label="Phone" type="tel" error={errors.phone} {...register('phone')} /><Field label="Address" as="textarea" rows={2} error={errors.address} {...register('address')} /><Field label="GST number" optional error={errors.gstNumber} {...register('gstNumber')} />
+  const countries = useApi('/partners/document-rules').data?.countries ?? [];
+  const { register, submit, formState: { errors, isSubmitting } } = useZodForm(schema, Object.fromEntries(['organizationName', 'organizationType', 'contactPerson', 'phone', 'address', 'country', 'gstNumber'].map((k) => [k, p[k] ?? ''])));
+  return <Modal title="Edit partner" onClose={onClose}><form noValidate className="space-y-4" onSubmit={submit(async (v) => { toast.success((await api.put(`/admin/partners/${p._id}`, { ...v, country: v.country || undefined })).message); onSaved(); onClose(); })}>
+    <Field label="Organization name" error={errors.organizationName} {...register('organizationName')} /><Field label="Organization type" error={errors.organizationType} {...register('organizationType')} /><Field label="Contact person" error={errors.contactPerson} {...register('contactPerson')} /><Field label="Phone" type="tel" error={errors.phone} {...register('phone')} /><Field label="Address" as="textarea" rows={2} error={errors.address} {...register('address')} />{countries.length > 0 && <Field label="Country" as="select" placeholder="Choose one" options={countries.map((c) => ({ value: c.code, label: c.name }))} error={errors.country} {...register('country')} />}<Field label="GST number" optional error={errors.gstNumber} {...register('gstNumber')} />
     <FormError error={errors.root} /><div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" busy={isSubmitting}>Save changes</Button></div></form></Modal>;
 }
 const CHANGE = {
@@ -35,14 +37,15 @@ export default function PartnerDetail() {
   const navigate = useNavigate();
   const manage = can('partners.manage');
   useTitle(query.data?.partner.organizationName);
-  return <Loaded query={query}>{({ partner: p, totals: t, payments, activity, enrollments, certificates }) => (
+  return <Loaded query={query}>{({ partner: p, documentRules, totals: t, payments, activity, enrollments, certificates }) => (
     <>
       <PageHeader title={p.organizationName} text={p.organizationType} back={{ to: '/admin/partners', label: 'Partners' }}>
         {manage && <><Button variant="secondary" onClick={() => setDialog('edit')}>Edit</Button>{p.status === 'pending' && <Button variant="danger" onClick={() => setDialog('rejected')}>Reject</Button>}{p.status === 'active' ? <Button variant="danger" onClick={() => setDialog('inactive')}>Deactivate</Button> : <Button onClick={() => setDialog('active')}>{p.status === 'inactive' ? 'Activate' : 'Approve'}</Button>}</>}
       </PageHeader>
-      <StatStrip className="grid-cols-2 lg:grid-cols-4"><Stat label="Students" value={number(t.students)} to={`/admin/students?partner=${id}`} /><Stat label="Certificates" value={number(t.certificates)} to={`/admin/certificates?partner=${id}`} /><Stat label="Pending payments" value={money(t.pendingPayments.amount)} note={`${t.pendingPayments.count} orders`} to={`/admin/payments?partner=${id}`} /><Stat label="Completed payments" value={money(t.completedPayments.amount)} note={`${t.completedPayments.count} orders`} to={`/admin/payments?partner=${id}&status=successful`} /></StatStrip>
+      <StatStrip className="grid-cols-2 lg:grid-cols-4"><Stat icon={Users} label="Students" value={number(t.students)} to={`/admin/students?partner=${id}`} /><Stat icon={Award} label="Certificates" value={number(t.certificates)} to={`/admin/certificates?partner=${id}`} /><Stat icon={Clock} label="Pending payments" value={money(t.pendingPayments.amount)} note={`${t.pendingPayments.count} orders`} to={`/admin/payments?partner=${id}`} /><Stat icon={CircleCheckBig} label="Completed payments" value={money(t.completedPayments.amount)} note={`${t.completedPayments.count} orders`} to={`/admin/payments?partner=${id}&status=successful`} /></StatStrip>
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Card title="Details" action={<Status of={STATUS.partner} value={p.status} />}><Details items={[['Contact person', p.contactPerson], ['Email', p.email], ['Phone', p.phone], ['GST number', p.gstNumber], ['Address', p.address], ['Applied', date(p.createdAt)], p.statusReason && ['Reason', p.statusReason]]} />{can('pricing.view') && <p className="mt-5"><TextLink to={`/admin/pricing?partner=${id}`}>Special prices for this partner</TextLink></p>}</Card>
+        <Card icon={Building2} title="Details" action={<Status of={STATUS.partner} value={p.status} />}><Details items={[['Contact person', p.contactPerson], ['Email', p.email], ['Phone', p.phone], ['Country', p.countryName], p.gstNumber && ['GST number', p.gstNumber], ['Address', p.address], ['Applied', date(p.createdAt)], p.statusReason && ['Reason', p.statusReason]]} />{can('pricing.view') && <p className="mt-5"><TextLink to={`/admin/pricing?partner=${id}`}>Special prices for this partner</TextLink></p>}</Card>
+        <PartnerDocuments partner={p} rules={documentRules} manage={manage} onSaved={query.reload} />
         <DataTable title="Payments" name="Payments" paramPrefix="pay" defaultLimit={10} empty={{ title: 'No payments yet' }} {...(can('payments.view') ? { url: '/admin/payments', source: 'admin-payments', params: { partner: id } } : { rows: payments })} columns={[
           { key: 'orderRef', label: 'Order', locked: true, fill: true, cell: (x) => <Two a={x.orderRef} b={PURPOSE[x.purpose]} to={can('payments.view') ? `/admin/payments/${x._id}` : undefined} /> }, { key: 'purpose', label: 'For', options: options(PURPOSE), hidden: true }, { key: 'createdAt', label: 'Date', type: 'date', hidden: true }, { key: 'amount', label: 'Amount', type: 'money' }, { key: 'status', label: 'Status', status: STATUS.payment },
         ]} rowActions={can('payments.view') ? [{ key: 'view', label: 'View payment', icon: Eye, onSelect: (x) => navigate(`/admin/payments/${x._id}`) }] : []} />

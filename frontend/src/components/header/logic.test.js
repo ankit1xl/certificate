@@ -6,10 +6,10 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { addRecent, badgeText, hexToHsv, hsvToHex, initials, mergeGroups, readSearch, score, splitMatch, timeAgo } from './logic.js';
 
-function display(stored = {}) {
+function display(stored = {}, path) {
   const root = { dataset: {}, vars: {}, style: { setProperty: (k, v) => { root.vars[k] = v; } } };
   const localStorage = { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; }, removeItem: (k) => { delete stored[k]; } };
-  const window = {};
+  const window = path ? { location: { pathname: path } } : {};
   vm.runInNewContext(fs.readFileSync(new URL('../../../public/display.js', import.meta.url), 'utf8'), { window, localStorage, document: { documentElement: root } });
   return { ...window.certDisplay, root, stored };
 }
@@ -64,4 +64,23 @@ test('saved settings: damaged values fall back, the old theme key is carried ove
   assert.equal(old.root.dataset.theme, 'dark');
   assert.equal(old.stored.theme, undefined);
   assert.equal(JSON.parse(old.stored['cert.display']).theme, 'dark');
+});
+test('looks: from the address, and the accent nobody chose follows them', () => {
+  const look = (path) => display({}, path).root.dataset.look ?? null;
+  assert.deepEqual(['/admin', '/admin/students', '/', '/login', '/partners/register', '/administer', '/partner/upload', '/student', '/search', '/exports/1', '/r/abc'].map(look), ['ocean', 'ocean', 'paper', 'paper', 'paper', 'paper', null, null, null, null, null]);
+  const saved = (accent) => ({ 'cert.display': JSON.stringify({ theme: 'light', accent }) });
+  const acc = (accent, path) => display(saved(accent), path).root.vars['--acc'];
+  assert.deepEqual(['ink', 'auto', undefined, 'navy', 'rose'].map((a) => acc(a, '/admin')), ['#0b6b7a', '#0b6b7a', '#0b6b7a', '#1d4e89', '#c84769']); // 'ink' was saved without a choice
+  assert.deepEqual(['ink', 'auto', 'ocean'].map((a) => acc(a, '/partner')), ['#1d4e89', '#1d4e89', '#0b6b7a']);
+  assert.deepEqual(['auto', 'navy', 'rose'].map((a) => acc(a, '/')), ['#0b6b7a', '#0b6b7a', '#0b6b7a']); // the public site keeps its own colour
+  const d = display({}, '/partner');
+  d.setLook('ocean'); assert.equal(d.root.vars['--acc'], '#0b6b7a');
+  d.setLook(null); assert.equal(d.root.vars['--acc'], '#1d4e89'); assert.equal('look' in d.root.dataset, false);
+});
+test('accent text reads at 4.5:1 on the tints of the looks', () => {
+  const d = display({}, '/admin');
+  for (const h of [...d.PRESETS.flatMap((p) => [p.light, p.dark]), '#FDD835', '#FFFFFF', '#000000', '#00FF00']) {
+    assert.ok(d.contrast(d.inkFor(h, 'light'), '#e3eff1') >= 4.5, `${h} light`);
+    assert.ok(d.contrast(d.inkFor(h, 'dark'), '#1c3037') >= 4.5, `${h} dark`);
+  }
 });

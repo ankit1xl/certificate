@@ -15,7 +15,7 @@ function Products({ options, value, onChange }) {
   const summary = !names.length ? 'None chosen, so all are included' : names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2} more` : names.join(', ');
   return (
     <div className="mt-3" onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-field bg-surface px-3 text-left"><span className="min-w-0 truncate">{summary}</span><ChevronDown className="size-4 shrink-0" aria-hidden /></button>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="ui-input flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-field bg-surface px-3 text-left"><span className="min-w-0 truncate">{summary}</span><ChevronDown className="size-4 shrink-0" aria-hidden /></button>
       {open && (
         <div id={id} className="mt-1 rounded-md border border-line bg-surface p-3 shadow-lg">
           <Field label="Search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -51,7 +51,7 @@ export default function LoginFilter({ value, onChange, login, limits, report, ev
       <ChoiceCards legend="Which logins?" name="login-results" columns="" value={value.results} onChange={(results) => set({ results })} options={[
         { value: 'success', label: 'Successful only', text: 'When people really signed in.', disabled: sent(login.results?.success) }, { value: 'failed', label: 'Failed only', text: 'Wrong password, blocked account and so on.', disabled: sent(login.results?.failed) }, { value: 'both', label: 'Both', text: 'Every attempt, with a Result column.', disabled: sent(login.results?.failed) }]} />
       <fieldset>
-        <legend className="text-sm font-semibold">Extra columns</legend>
+        <legend className="ui-legend text-sm font-semibold">Extra columns</legend>
         <p className="text-sm text-muted">These add columns. They never change which logins are listed.</p>
         {login.extras.map((x) => <Checkbox key={x.key} label={x.label} hint={x.reason} disabled={!x.available} checked={value.extras.includes(x.key)} onChange={(e) => set({ extras: e.target.checked ? [...value.extras, x.key] : value.extras.filter((k) => k !== x.key) })} />)}
         {login.placeNote && <p className="text-sm text-muted">{login.placeNote}</p>}

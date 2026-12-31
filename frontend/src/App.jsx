@@ -4,23 +4,34 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import PublicLayout from '@/components/layout/PublicLayout';
+import { LEGAL } from '@/components/site/legal';
 import { Skeleton } from '@/components/ui';
 import { homeFor, useAuth } from '@/context/AuthContext';
+import { fileName, PAGES } from '@/pages/public/info/pages';
 
 const pages = import.meta.glob('./pages/**/*.jsx');
 const cache = {};
 /** <Page of="admin/Students" /> loads that screen only when it is opened. */
 const page = (name) => { cache[name] ??= lazy(pages[`./pages/${name}.jsx`]); const P = cache[name]; return <P />; };
 
-const ADMIN = [
-  { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, permission: 'reports.view' }, { to: '/admin/students', label: 'Students', icon: Users, permission: 'students.view' },
-  { to: '/admin/partners', label: 'Partners', icon: Building2, permission: 'partners.view' }, { to: '/admin/courses', label: 'Courses', icon: BookOpen, permission: 'courses.view' },
-  { to: '/admin/exams', label: 'Exams', icon: ClipboardCheck, permission: 'exams.view' }, { to: '/admin/certificates', label: 'Certificates', icon: Award, permission: 'certificates.view' },
-  { to: '/admin/pricing', label: 'Pricing & Fees', icon: IndianRupee, permission: 'pricing.view' }, { to: '/admin/payments', label: 'Payments', icon: CreditCard, permission: 'payments.view' },
-  { to: '/admin/leads', label: 'CRM / Leads', icon: ListChecks, permission: 'leads.view' }, { to: '/admin/reports', label: 'Reports', icon: ChartColumn, permission: 'reports.view' },
-  { to: '/admin/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock, permission: 'reports.view' },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
-];
+// The name is taken from the path. A page without a file is not found; a test makes sure that no file is missing.
+const infoRoutes = PAGES.map(({ path }) => [path, `public/info/${fileName(path)}`]).filter(([, name]) => pages[`./pages/${name}.jsx`]);
+
+const ADMIN = Object.entries({
+  Manage: [
+    { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard, permission: 'reports.view' }, { to: '/admin/students', label: 'Students', icon: Users, permission: 'students.view' },
+    { to: '/admin/partners', label: 'Partners', icon: Building2, permission: 'partners.view' }, { to: '/admin/courses', label: 'Courses', icon: BookOpen, permission: 'courses.view' },
+    { to: '/admin/exams', label: 'Exams', icon: ClipboardCheck, permission: 'exams.view' }, { to: '/admin/certificates', label: 'Certificates', icon: Award, permission: 'certificates.view' },
+  ],
+  Business: [
+    { to: '/admin/pricing', label: 'Pricing & Fees', icon: IndianRupee, permission: 'pricing.view' }, { to: '/admin/payments', label: 'Payments', icon: CreditCard, permission: 'payments.view' },
+    { to: '/admin/leads', label: 'CRM / Leads', icon: ListChecks, permission: 'leads.view' },
+  ],
+  Setup: [
+    { to: '/admin/reports', label: 'Reports', icon: ChartColumn, permission: 'reports.view' }, { to: '/admin/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock, permission: 'reports.view' },
+    { to: '/admin/settings', label: 'Settings', icon: Settings },
+  ],
+}).flatMap(([group, items]) => items.map((n) => ({ ...n, group })));
 const PARTNER = [
   { to: '/partner/dashboard', label: 'Dashboard', icon: LayoutDashboard }, { to: '/partner/upload', label: 'Upload Students', icon: Upload }, { to: '/partner/students', label: 'Students', icon: Users },
   { to: '/partner/payments', label: 'Payments', icon: CreditCard }, { to: '/partner/certificates', label: 'Certificates', icon: Award }, { to: '/partner/uploads', label: 'Upload History', icon: History }, { to: '/partner/scheduled-reports', label: 'Scheduled Reports', icon: CalendarClock }, { to: '/partner/profile', label: 'Profile', icon: UserRound },
@@ -43,7 +54,7 @@ function RoleLayout() {
   const { user } = useAuth();
   if (user.role === 'student') return <DashboardLayout nav={STUDENT} home="/student/dashboard" area="Student" />;
   if (user.role === 'partner') return <DashboardLayout nav={PARTNER} home="/partner/dashboard" area="Partner" />;
-  return <DashboardLayout nav={ADMIN} home="/admin/dashboard" area="Administration" />;
+  return <DashboardLayout nav={ADMIN} home="/admin/dashboard" area="Administration" look="ocean" />;
 }
 /** Staff without access to the overview start on the first screen they can open. */
 function AdminHome() {
@@ -67,6 +78,8 @@ export default function App() {
           <Route path="verify/:certificateId" element={page('public/Verify')} />
           <Route path="contact" element={page('public/Contact')} />
           <Route path="partners/register" element={page('public/PartnerRegister')} />
+          {infoRoutes.map(([path, name]) => <Route key={path} path={path} element={page(name)} />)}
+          {Object.keys(LEGAL).map((path) => <Route key={path} path={path} element={page('public/Legal')} />)}
           <Route path="login" element={page('public/Login')} />
           <Route path="register" element={page('public/Register')} />
           <Route path="forgot-password" element={page('public/ForgotPassword')} />

@@ -64,7 +64,7 @@ function SearchBox({ name, value, field, columns, onSearch, onField }) {
   const chosen = columns.find((c) => c.key === field);
   const scope = chosen?.label ?? 'Main columns';
   return (
-    <div className="flex min-w-0 flex-[1_1_18rem] rounded-md border border-field bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary @3xl:max-w-xl">
+    <div className="ui-search flex min-w-0 flex-[1_1_18rem] rounded-md border border-field bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary @3xl:max-w-xl">
       <label className="flex min-w-0 flex-1 items-center gap-2 pl-3"><Search className="size-4 shrink-0 text-muted" aria-hidden /><span className="sr-only">Search {name.toLowerCase()}{chosen && ` by ${chosen.label}`}</span>
         <input type="search" value={draft} maxLength={100} placeholder="Search" onChange={(e) => setDraft(e.target.value)} className="h-[calc(var(--control-h,2.75rem)-2px)] w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted/90" /></label>
       {columns.length > 1 && <Menu align="end" label="Search by" items={[{ key: '', label: 'Main columns' }, ...columns].map((c) => ({ key: c.key || 'all', label: c.label, checked: (chosen?.key ?? '') === c.key, onSelect: () => onField(c.key) }))}
@@ -85,7 +85,7 @@ function Pages({ page, pages, onPage }) {
   const b = 'grid h-9 min-w-9 place-items-center rounded-md border border-field bg-surface px-2 text-text hover:bg-sunken disabled:opacity-45';
   const go = (label, Icon, n, off, extra) => <button type="button" className={cx(b, extra)} aria-label={label} title={label} disabled={off} onClick={() => onPage(n)}><Icon className="size-4" aria-hidden /></button>;
   return (
-    <nav aria-label="Pages" className="flex items-center gap-1.5">
+    <nav aria-label="Pages" className="ui-pages flex items-center gap-1.5">
       {go('First page', ChevronsLeft, 1, page <= 1, 'max-sm:hidden')}{go('Previous page', ChevronLeft, page - 1, page <= 1)}
       <span className="flex items-center gap-1.5 max-sm:hidden">{near.map((n, i) => <span key={n} className="flex items-center gap-1.5">{i > 0 && n - near[i - 1] > 1 && <span aria-hidden>…</span>}<button type="button" aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)} className={cx(b, 'tabular-nums', n === page && 'border-primary bg-primary-soft font-semibold text-primary')}>{n}</button></span>)}</span>
       <span className="px-1 tabular-nums sm:hidden">Page {page} of {pages}</span>
@@ -96,7 +96,7 @@ function Pages({ page, pages, onPage }) {
 
 const RowMenu = ({ items, name, row }) => (items.length ? (
   <Menu align="end" label={`Actions for ${name}`} items={items.map((a) => ({ ...a, onSelect: () => a.onSelect(row) }))}
-    trigger={(p) => <button type="button" aria-label={`Actions for ${name}`} title="Actions" className="grid size-9 place-items-center rounded-md text-muted hover:bg-sunken hover:text-text" {...p}><Ellipsis className="size-5 rotate-90" aria-hidden /></button>} />
+    trigger={(p) => <button type="button" aria-label={`Actions for ${name}`} title="Actions" className="ui-icon-btn grid size-9 place-items-center rounded-md text-muted hover:bg-sunken hover:text-text" {...p}><Ellipsis className="size-5 rotate-90" aria-hidden /></button>} />
 ) : null);
 
 /**
@@ -231,10 +231,10 @@ export default function DataTable({
   const cell = (c) => cx('border-b border-line py-[var(--pad-cell-y,0.75rem)] align-top', PAD, align(c) && 'text-right tabular-nums', (isNumeric(c.type) || isDate(c.type) || c.status || (c.type === 'enum' && !c.cell)) && 'whitespace-nowrap');
 
   return (
-    <section ref={box} aria-label={title ?? name} data-table={sourceKey ?? name} className="@container min-w-0 rounded-lg border border-line bg-surface" style={y && { '--pad-cell-y': y }}>
-      {title && <header className="flex flex-wrap items-center justify-between gap-2 px-[var(--pad-cell-x,1.25rem)] pt-4 pb-1"><h2 className="text-lg font-semibold">{title}</h2>{titleAction}</header>}
+    <section ref={box} aria-label={title ?? name} data-table={sourceKey ?? name} className="ui-card ui-table @container min-w-0 rounded-lg border border-line bg-surface" style={y && { '--pad-cell-y': y }}>
+      {title && <header className="flex flex-wrap items-center justify-between gap-2 px-[var(--pad-cell-x,1.25rem)] pt-4 pb-1"><h2 className="ui-card-title text-lg font-semibold">{title}</h2>{titleAction}</header>}
       {tools && !bare && (
-        <div role="group" aria-label={`${name} tools`} className={cx('flex flex-wrap items-center gap-2 border-b border-line py-3', PAD)}>
+        <div role="group" aria-label={`${name} tools`} className={cx('ui-table-tools flex flex-wrap items-center gap-2 border-b border-line py-3', PAD)}>
           <SearchBox name={name} value={search} field={searchField} columns={searchable} onSearch={(v) => set({ search: v })} onField={(v) => set({ searchField: v })} />
           <div className="flex flex-wrap items-center gap-2 @3xl:ml-auto">
             <ToolButton icon={ListFilter} label="Filters" count={active} aria-haspopup="dialog" aria-expanded={filtering} disabled={!ready && !local} onClick={() => setFiltering(true)} />
@@ -249,7 +249,7 @@ export default function DataTable({
       )}
       {chips.length > 0 && (
         <div role="group" aria-label="Active filters" className={cx('flex flex-wrap items-center gap-2 border-b border-line py-2 text-sm', PAD)}>
-          {chips.map((c, i) => <span key={c.key} className="contents">{i > 0 && c.key.startsWith('f-') && filter.match === 'any' && filter.conditions.length > 1 && c.key !== 'f-0' && <span className="text-muted">or</span>}<span className="inline-flex max-w-full items-center rounded-md bg-primary-soft pl-2.5 text-primary"><span className="min-w-0 truncate" title={c.text}>{c.text}</span><button type="button" aria-label={`Remove filter: ${c.text}`} className="grid size-8 shrink-0 place-items-center rounded-md hover:bg-sunken" onClick={c.drop}><X className="size-4" aria-hidden /></button></span></span>)}
+          {chips.map((c, i) => <span key={c.key} className="contents">{i > 0 && c.key.startsWith('f-') && filter.match === 'any' && filter.conditions.length > 1 && c.key !== 'f-0' && <span className="text-muted">or</span>}<span className="ui-chip inline-flex max-w-full items-center rounded-md bg-primary-soft pl-2.5 text-primary"><span className="min-w-0 truncate" title={c.text}>{c.text}</span><button type="button" aria-label={`Remove filter: ${c.text}`} className="grid size-8 shrink-0 place-items-center rounded-md hover:bg-sunken" onClick={c.drop}><X className="size-4" aria-hidden /></button></span></span>)}
           <Button size="sm" variant="ghost" onClick={state.clear}>Clear filters</Button>
         </div>
       )}
@@ -298,7 +298,7 @@ export default function DataTable({
         <footer aria-label="Records" className={cx('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 text-sm text-muted', PAD, phone && 'border-t border-line')}>
           <p role="status" className="tabular-nums">{number((at - 1) * limit + 1)}–{number(Math.min(at * limit, total))} of {number(total)}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {total > PAGE_SIZES[0] && <label className="flex items-center gap-2">Rows per page<select value={limit} onChange={(e) => set({ limit: Number(e.target.value) === defaultLimit ? '' : e.target.value })} className="h-9 rounded-md border border-field bg-surface px-2 text-text">{PAGE_SIZES.map((n) => <option key={n}>{n}</option>)}</select></label>}
+            {total > PAGE_SIZES[0] && <label className="flex items-center gap-2">Rows per page<select value={limit} onChange={(e) => set({ limit: Number(e.target.value) === defaultLimit ? '' : e.target.value })} className="ui-input h-9 rounded-md border border-field bg-surface px-2 text-text">{PAGE_SIZES.map((n) => <option key={n}>{n}</option>)}</select></label>}
             {pages > 1 && <Pages page={at} pages={pages} onPage={(n) => set({ page: n === 1 ? '' : n })} />}
           </div>
         </footer>

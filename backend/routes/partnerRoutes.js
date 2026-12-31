@@ -5,13 +5,15 @@ import * as pay from '../controllers/paymentController.js';
 import { authenticate, loadProfile } from '../middleware/authMiddleware.js';
 import { formLimiter } from '../middleware/rateLimitMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
-import { spreadsheetUpload } from '../middleware/uploadMiddleware.js';
+import { documentsUpload, spreadsheetUpload } from '../middleware/uploadMiddleware.js';
 import { validate } from '../middleware/validationMiddleware.js';
+import { DOCUMENT_KEYS } from '../services/partnerDocuments.js';
 import * as v from '../validators/index.js';
 import { idParam } from '../validators/common.js';
 
 const r = Router();
-r.post('/register', formLimiter, validate(v.partner.register), c.register);
+r.get('/document-rules', c.documentRules);
+r.post('/register', formLimiter, documentsUpload(DOCUMENT_KEYS), validate(v.partner.register), c.register);
 r.use(authenticate, requireRole('partner'), loadProfile);
 r.get('/dashboard', c.dashboard);
 r.get('/profile', c.profile);

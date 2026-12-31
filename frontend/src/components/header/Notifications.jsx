@@ -30,10 +30,10 @@ export function NotificationRow({ item, onOpen }) {
 export function ReadTabs({ value, onChange, count, panelId }) {
   const step = (e) => { if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { onChange(value === 'all' ? 'unread' : 'all'); e.currentTarget.querySelector('[aria-selected=false]').focus(); } };
   return (
-    <div role="tablist" aria-label="Show" onKeyDown={step} className="flex gap-1 border-b border-line px-2">
+    <div role="tablist" aria-label="Show" onKeyDown={step} className="ui-tabs flex gap-1 border-b border-line px-2">
       {[['all', 'All'], ['unread', 'Unread']].map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={value === key} aria-controls={panelId} tabIndex={value === key ? 0 : -1} onClick={() => onChange(key)}
-          className={`-mb-px border-b-2 px-2.5 py-2 text-sm font-semibold focus-visible:-outline-offset-2 pointer-coarse:min-h-11 ${value === key ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'}`}>
+          className={`ui-tab -mb-px border-b-2 px-2.5 py-2 text-sm font-semibold focus-visible:-outline-offset-2 pointer-coarse:min-h-11 ${value === key ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'}`}>
           {label}{key === 'unread' && count > 0 && <span className="ml-1 rounded-full bg-sunken px-1.5 tabular-nums">{count}</span>}
         </button>
       ))}

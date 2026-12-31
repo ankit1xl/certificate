@@ -32,7 +32,7 @@ export default function When({ value, onChange, preview, cadenceNote, errors }) 
         <div className="mt-2 flex flex-wrap gap-2">{TIMES.map(([time, label]) => <Button key={time} size="sm" variant="secondary" aria-pressed={value.time === time} className="aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary pointer-coarse:min-h-11" onClick={() => set({ time })}>{label}</Button>)}</div>
       </div>
       <section aria-label="Next 3 emails" aria-live="polite">
-        <h3 className="mb-2 text-sm font-semibold">Next 3 emails</h3>
+        <h3 className="ui-label mb-2 text-sm font-semibold">Next 3 emails</h3>
         {errors.days || errors.time ? <p className="text-sm text-muted">Choose the day and time to see the dates.</p>
           : error ? <p className="text-sm text-bad">The dates could not be worked out: {error.message} <Button size="sm" variant="ghost" onClick={retry}>Try again</Button></p>
             : !data ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>

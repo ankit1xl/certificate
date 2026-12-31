@@ -40,7 +40,7 @@ export default function Popover({ trigger, children, label, role = 'dialog', ali
     <>
       {trigger({ ref: button, popoverTarget: id, 'aria-haspopup': role, 'aria-expanded': open })}
       <div ref={panel} id={id} popover="auto" role={open ? role : undefined} aria-label={open ? label : undefined} onKeyDown={(e) => onKeyDown?.(e, close)} onBeforeToggle={(e) => { if (e.target !== panel.current) return; if (e.newState === 'closed' && panel.current.contains(document.activeElement)) button.current?.focus({ preventScroll: true }); setOpen(e.newState === 'open'); }}
-        className={cx('fixed inset-auto m-0 overflow-y-auto rounded-lg border border-line bg-surface p-0 text-left text-base font-normal whitespace-normal text-text shadow-lg', className)}>
+        className={cx('ui-popover fixed inset-auto m-0 overflow-y-auto rounded-lg border border-line bg-surface p-0 text-left text-base font-normal whitespace-normal text-text shadow-lg', className)}>
         {open && children(close)}
       </div>
     </>
@@ -85,7 +85,7 @@ export function Menu({ items, ...rest }) {
 export function ToolButton({ icon: Icon, label, count, wide, chevron, text, className, ...rest }) {
   return (
     <button type="button" title={label} aria-label={count ? `${label}, ${count} active` : label} {...rest}
-      className={cx('inline-flex h-[var(--control-h,2.75rem)] min-w-[var(--control-h,2.75rem)] shrink-0 items-center justify-center gap-2 rounded-md border border-field bg-surface px-3 font-semibold whitespace-nowrap hover:bg-sunken disabled:opacity-55', count > 0 && 'border-primary text-primary', className)}>
+      className={cx('ui-btn ui-btn-secondary inline-flex h-[var(--control-h,2.75rem)] min-w-[var(--control-h,2.75rem)] shrink-0 items-center justify-center gap-2 rounded-md border border-field bg-surface px-3 font-semibold whitespace-nowrap hover:bg-sunken disabled:opacity-55', count > 0 && 'border-primary text-primary', className)}>
       {Icon && <Icon className="size-4 shrink-0" aria-hidden />}<span className={wide ? 'truncate' : 'hidden @4xl:inline'}>{text ?? label}</span>
       {count > 0 && <span aria-hidden className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-sm text-on-primary tabular-nums">{count}</span>}{chevron && <ChevronDown className="size-4 shrink-0" aria-hidden />}
     </button>

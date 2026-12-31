@@ -1,4 +1,4 @@
-// The entry point on Vercel. api/index.js hands every request for /api and /verify to it. On a normal server use server.js.
+// The entry point on Vercel. api/index.js hands every request for /api, /verify, /robots.txt and /sitemap.xml to it. On a normal server use server.js.
 import http from 'node:http';
 
 process.env.VERCEL ??= '1';

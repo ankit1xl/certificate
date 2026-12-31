@@ -56,7 +56,7 @@
       "services/search/normalize.js": "cf41123093bc6be1f1f3627e91f762a7eb85cfff07ddcef76cbd3424382bb58b",
       "services/search/providers.js": "dd5d251f91b9bb1c3ae9eebef0627568afa1d39369bdd8f85193547acbc9a108",
       "services/search/query.js": "5bb65cedec030a842d8448ab1ad7dd442f7c05153ba552dd76eaa463bb6d4512",
-      "tests/header.test.js": "415fd2212510eb7d698b1dc97a1a79542fa61ad1843b115f03b6d18387620913",
+      "tests/header.test.js": "3d9493fc065dc813cbe8e89bee5b5997475b21704ff0624e2d1ed2edcc3778e0",
       "validators/header.js": "0774317264ec6101c2d61f282bdecb8c3778f06de9d6a645807eceebbe660f98"
     }
   }

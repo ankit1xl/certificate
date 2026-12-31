@@ -53,7 +53,7 @@ export default function Exams() {
   const [adding, setAdding] = useState(false);
   useTitle('Exams');
   return (
-    <><PageHeader title="Exams">{can('exams.manage') && can('courses.view') && <Button icon={Plus} onClick={() => setAdding(true)}>Add exam</Button>}</PageHeader>
+    <><PageHeader title="Exams" text="Exams for your courses, and their results.">{can('exams.manage') && can('courses.view') && <Button icon={Plus} onClick={() => setAdding(true)}>Add exam</Button>}</PageHeader>
       <Tabs label="Exam sections" value={tab} onChange={(v) => setParams(v === 'exams' ? {} : { tab: v })} tabs={[{ value: 'exams', label: 'Exams' }, { value: 'results', label: 'Results' }]} />
       {tab === 'results' ? <ResultList /> : <ExamList courses={courses} />}
       {adding && <Modal wide title="Add exam" onClose={() => setAdding(false)}><Loaded query={courses} rows={2}>{(list) => <ExamForm courses={list} courseId={params.get('course') ?? ''} action="Add exam" onSave={async (v) => { const r = await api.post('/admin/exams', v); toast.success(r.message); navigate(`/admin/exams/${r.data._id}`); }} />}</Loaded></Modal>}</>

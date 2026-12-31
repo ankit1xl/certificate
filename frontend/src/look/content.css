@@ -1,0 +1,112 @@
+/* The ocean look of the staff area: everything inside a page. Tokens, frame and background are in shell.css.
+   Hooks set by components/ui/index.jsx, components/table and a few pages. Each is a plain name with no style of its own, so another look can style the same ones:
+   ui-page-header ui-page-title ui-page-text | ui-card ui-card-title ui-card-icon* | ui-stats (container) ui-stat-strip ui-stat ui-stat-label ui-stat-value (--len = characters) ui-stat-note ui-stat-icon*
+   ui-btn ui-btn-primary ui-btn-secondary ui-btn-ghost ui-btn-danger ui-icon-btn | ui-label ui-input ui-legend | ui-badge ui-chip | ui-tabs ui-tab ui-tab-bar
+   ui-table ui-table-tools ui-search ui-pages | ui-dialog ui-dialog-title ui-drawer ui-popover ui-toast | ui-state ui-state-icon ui-group-head ui-save-bar
+   * hidden by a utility outside a look; a look shows it with display. */
+
+:root[data-look='ocean'] {
+  --look-tip-radius: 0.5rem;
+  --look-lift: 0 1px 2px rgb(16 42 50 / 0.06), 0 4px 12px -6px rgb(16 42 50 / 0.18);
+}
+:root[data-look='ocean'][data-theme='dark'] {
+  --look-lift: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+:root[data-look='ocean'] {
+  /* Page heading */
+  .ui-page-header { margin-bottom: 1.75rem; }
+  .ui-page-title { font-family: var(--font-head); font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem); font-weight: 550; line-height: 1.2; letter-spacing: -0.015em; color: var(--acc-ink); }
+  .ui-page-header > :last-child { align-items: center; }
+  .ui-page-text { color: color-mix(in srgb, var(--acc-ink) 80%, var(--muted)); max-width: 48rem; margin-top: 0.25rem; font-size: 1rem; line-height: 1.5; }
+
+  /* Cards, and the panels drawn like them */
+  .ui-card { border-radius: var(--look-card-radius); box-shadow: var(--look-shadow); }
+  .ui-card-title, .ui-dialog-title { font-family: var(--font-head); font-size: 1.1875rem; font-weight: 550; letter-spacing: -0.005em; }
+  .ui-card-title:has(> .ui-card-icon) { display: flex; align-items: center; gap: 0.625rem; }
+  .ui-card-icon { display: block; flex: none; color: var(--acc-ink);
+    svg { width: 1.25rem; height: 1.25rem; }
+  }
+
+  /* Figures: one ledger with thin rules. The number shrinks until its longest value fits. */
+  .ui-stats { container: stats / inline-size; margin-bottom: 1.5rem; }
+  .ui-stat-strip { margin-bottom: 0; gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: var(--look-card-radius); background: var(--surface); box-shadow: var(--look-shadow); }
+  .ui-stat { container: stat / inline-size; position: relative; padding: 1.125rem 1.375rem;
+    &::after { content: ''; position: absolute; inset: -1px 0 0 -1px; border: solid var(--line); border-width: 1px 0 0 1px; pointer-events: none; }
+  }
+  a.ui-stat { transition: background-color 0.15s; }
+  a.ui-stat:focus-visible { outline-offset: -3px; }
+  .ui-stat-label { padding-right: 1.75rem; line-height: 1.4; }
+  .ui-stat-value { margin-top: 0.25rem; font-family: var(--font-head); font-size: min(1.875rem, 100cqi / (var(--len, 1) * 0.62)); font-weight: 550; font-variant-numeric: lining-nums tabular-nums; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; }
+  .ui-stat-note { overflow-wrap: anywhere; }
+  .ui-stat-icon { position: absolute; top: 1.125rem; right: 1.125rem; display: block; color: color-mix(in srgb, var(--acc-ink) 65%, var(--surface));
+    svg { width: 1.25rem; height: 1.25rem; }
+  }
+  @container stats (inline-size < 56rem) { .ui-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container stats (inline-size < 30rem) { .ui-stat { padding: 0.875rem 1rem; } .ui-stat-icon { top: 0.875rem; right: 0.75rem; } }
+  @container stats (inline-size < 17rem) { .ui-stat-strip { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Overview */
+  .look-seal { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--look-card-radius); background: var(--deep); color: #f3f9f9; --acc-ink: var(--gold); }
+  .look-seal .look-rosette { position: absolute; z-index: -1; top: 50%; right: -4rem; width: 25rem; translate: 0 -50%; }
+  .look-seal-value { font-family: var(--font-head); font-size: clamp(3.25rem, 2.4rem + 3vw, 5rem); font-weight: 500; font-variant-numeric: lining-nums; line-height: 1; letter-spacing: -0.03em; }
+  .look-seal-soft { color: #c3d7da; }
+  .look-seal a { color: var(--gold); }
+  @media (max-width: 639px) { .look-seal .look-rosette { right: -9rem; width: 19rem; opacity: 0.6; } }
+
+  .recharts-area-area { fill: var(--acc); fill-opacity: 0.13; }
+
+  /* Buttons */
+  .ui-btn { border-radius: 0.625rem; }
+  .ui-btn:not(.ui-icon-btn) { padding-inline: 1.125rem; }
+  .ui-btn-primary { box-shadow: var(--look-lift); }
+  .ui-btn-secondary:not(.border-primary) { border-color: color-mix(in srgb, var(--field) 55%, var(--line)); }
+
+  /* Forms */
+  .ui-input { border-radius: 0.625rem; transition: border-color 0.15s, box-shadow 0.15s; }
+  .ui-input:hover:not(:disabled, :focus-visible, [aria-invalid]) { border-color: color-mix(in srgb, var(--acc-ink) 45%, var(--field)); }
+  .ui-input:focus-visible { outline: 2px solid var(--acc-ink); outline-offset: -1px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 18%, transparent); }
+  .ui-input::file-selector-button { margin-right: 0.75rem; padding: 0.125rem 0.75rem; border-radius: 999px; background: var(--acc-soft); color: var(--acc-ink); font-weight: 600; }
+
+  /* A dot and the word, so a table reads calmly */
+  .ui-badge { gap: 0.4375rem; border-radius: 0.375rem; font-size: 0.8125rem;
+    &::before { content: ''; flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 999px; background: currentcolor; }
+  }
+  .ui-chip { border-radius: 0.5rem; }
+
+  /* Sections of a page: words on a line, the chosen one underlined in gold */
+  .ui-tab { min-height: 2.625rem; font-size: 0.9375rem;
+    &:focus-visible { outline-offset: -2px; }
+    &:is([aria-pressed='true'], [aria-current='page'], [aria-selected='true']) { border-bottom-color: var(--gold); color: var(--text); }
+  }
+  @media (pointer: coarse) { .ui-tab { min-height: 2.75rem; } }
+
+  /* Tables */
+  .ui-table thead tr { font-size: 0.875rem; }
+  .ui-table thead th { background: var(--surface); }
+  .ui-table thead button { font: inherit; }
+  .ui-table tbody tr:hover { background: color-mix(in srgb, var(--acc) 4%, var(--surface)); }
+  .ui-table table { font-size: 0.9375rem; }
+  .ui-table :is(th, td):not(:first-child, :last-child) { padding-inline: calc(var(--pad-cell-x) * 0.8); }
+  @container (inline-size < 56rem) { .ui-table-tools .ui-btn:not(.ui-search *) { padding-inline: 0.75rem; } }
+  .ui-search {
+    border-radius: 0.625rem;
+    .ui-btn { border-radius: 0 0.625rem 0.625rem 0; }
+  }
+
+  /* Everything that floats */
+  .ui-dialog { border-radius: var(--look-card-radius); }
+  .ui-drawer { border-radius: var(--look-card-radius) 0 0 var(--look-card-radius); }
+  .ui-popover, .ui-toast { border-radius: 0.75rem; box-shadow: var(--elev-pop); }
+  @media (max-width: 600px) { #export-dialog { border-radius: 0; } }
+  @media (max-width: 28rem) { .ui-drawer { border-radius: 0; } }
+
+  .ui-state-icon { box-sizing: border-box; width: 3.5rem; height: 3.5rem; padding: 0.9375rem; border-radius: 1.125rem; background: var(--acc-soft); color: var(--acc-ink); }
+  .ui-state-icon.text-bad { background: var(--bad-soft); color: var(--bad); }
+  /* On its own on the page, a message gets a card. */
+  .ui-state:not(.ui-card .ui-state, .ui-dialog .ui-state) { border: 1px solid var(--line); border-radius: var(--look-card-radius); background: var(--surface); box-shadow: var(--look-shadow); }
+  .ui-group-head { border-radius: 0.6875rem 0.6875rem 0 0; }
+  .ui-save-bar.bg-bg { padding-inline: 1.25rem; border: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
+  .ui-save-bar .ui-btn { padding-inline: 0.9375rem; }
+  .ui-save-bar { border-top-left-radius: 1rem; border-top-right-radius: 1rem; }
+}

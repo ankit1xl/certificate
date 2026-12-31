@@ -23,7 +23,7 @@ export default function Reports() {
   const sum = (c) => data.rows.reduce((s, r) => s + r[c.key], 0);
   const sub = [range.from && `from ${range.from}`, range.to && `to ${range.to}`].filter(Boolean).join(' ');
   return (
-    <><PageHeader title="Reports" />
+    <><PageHeader title="Reports" text="Totals for the report and dates you choose." />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <Field label="Report" as="select" className="min-w-56" options={Object.entries(REPORTS).map(([value, label]) => ({ value, label }))} value={key} onChange={(e) => open(e.target.value)} /><Field label="From" type="date" value={range.from} onChange={(e) => set('from', e.target.value)} /><Field label="To" type="date" value={range.to} onChange={(e) => set('to', e.target.value)} /></div>
       {query.error ? <Card><ErrorState error={query.error} retry={query.reload} /></Card> : (

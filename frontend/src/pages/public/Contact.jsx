@@ -1,6 +1,9 @@
+import { Mail, Phone } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import LeadForm from '@/components/LeadForm';
-import { Card } from '@/components/ui';
+import PageBanner from '@/components/site/PageBanner';
+import { Card, TextLink } from '@/components/ui';
+import { useSite } from '@/context/SiteContext';
 import { useTitle } from '@/lib/hooks';
 
 const VARIANTS = {
@@ -8,10 +11,24 @@ const VARIANTS = {
   callback: ['Request a callback', 'Leave your phone number and a good time to call.', 'Callback request', 'Request callback'],
   partner: ['Partner enquiry', 'Ask us anything before you register.', 'Partner enquiry', 'Send enquiry'],
 };
+const OTHER = [['/help', 'Help', 'Answers for learners, partners and anyone checking a certificate.'], ['/verify', 'Verify a certificate', 'Enter its ID to see whether it is genuine.'], ['/courses', 'Courses', 'See what each course covers.'], ['/partners/register', 'Register as a partner', 'For colleges, training centres and companies.']];
 export default function Contact() {
+  const { site } = useSite();
   const [params] = useSearchParams();
   const type = VARIANTS[params.get('type')] ? params.get('type') : null;
   const [title, text, source, action] = VARIANTS[type] ?? ['Contact us', 'Send a question and our team will reply by email.', 'Contact page', 'Send enquiry'];
   useTitle(title);
-  return <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6"><h1 className="font-serif text-3xl font-semibold">{title}</h1><p className="mt-2 mb-6 text-muted">{text}</p><Card><LeadForm key={type} source={source} enquiryType={type ?? undefined} action={action} /></Card></div>;
+  return (
+    <>
+      <PageBanner eyebrow="Contact" title={title} text={text} />
+      <div className="site-width site-body site-beside">
+        <Card><LeadForm key={type} source={source} enquiryType={type ?? undefined} action={action} /></Card>
+        <aside aria-label="Other ways to get help" className="site-aside">
+          {(site.supportEmail || site.supportPhone) && <div className="mb-8"><h2>Reach us directly</h2>{site.supportEmail && <a className="site-reach" href={`mailto:${site.supportEmail}`}><Mail aria-hidden />{site.supportEmail}</a>}{site.supportPhone && <a className="site-reach" href={`tel:${site.supportPhone}`}><Phone aria-hidden />{site.supportPhone}</a>}</div>}
+          <h2>You may be looking for</h2>
+          <ul className="site-other">{OTHER.map(([to, name, note]) => <li key={to}><TextLink to={to}>{name}</TextLink><p className="text-muted">{note}</p></li>)}</ul>
+        </aside>
+      </div>
+    </>
+  );
 }

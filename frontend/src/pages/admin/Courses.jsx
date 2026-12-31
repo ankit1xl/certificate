@@ -16,7 +16,7 @@ export default function Courses() {
   const { can } = useAuth();
   const manage = can('courses.manage');
   useTitle('Courses');
-  return <><PageHeader title="Courses">{manage && <Button icon={Plus} to="/admin/courses/new">Add course</Button>}</PageHeader><DataTable ref={table} source="admin-courses" name="Courses" url="/admin/courses" empty={{ title: 'No courses yet', text: 'Add your first course, then set its price under Pricing & Fees.' }}
+  return <><PageHeader title="Courses" text="Courses and the certificates each one offers.">{manage && <Button icon={Plus} to="/admin/courses/new">Add course</Button>}</PageHeader><DataTable ref={table} source="admin-courses" name="Courses" url="/admin/courses" empty={{ title: 'No courses yet', text: 'Add your first course, then set its price under Pricing & Fees.' }}
     quickFilters={[{ name: 'status', label: 'Status', link: true, options: options(STATUS.course) }]}
     columns={[
       { key: 'title', label: 'Course', locked: true, pinned: true, fill: true, cell: (c) => <Two a={c.title} b={c.code} to={`/admin/courses/${c._id}`} /> }, { key: 'code', label: 'Code', hidden: true }, { key: 'level', label: 'Level', options: options(LEVEL), hidden: true }, { key: 'durationHours', label: 'Duration (hours)', type: 'number', value: (c) => c.durationHours || null },

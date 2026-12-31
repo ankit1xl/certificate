@@ -41,7 +41,8 @@ export function parseStudentSheet(buffer, maxRows) {
   const rows = [];
   grid.slice(1).forEach((cells, i) => {
     const row = { rowNumber: i + 2 };
-    header.forEach((field, col) => { if (field) row[field] = String(cells[col] ?? '').trim().replace(/\s+/g, ' ').slice(0, 300); });
+    // The error report marks cells that start like a formula with an apostrophe (safeCell). It goes again when the file comes back.
+    header.forEach((field, col) => { if (field) row[field] = String(cells[col] ?? '').trim().replace(/^'(?=[=+\-@])/, '').replace(/\s+/g, ' ').slice(0, 300); });
     if (Object.values(FIELDS).some((f) => row[f])) rows.push(row);
   });
   if (!rows.length) throw new AppError(422, 'The file has no student rows', { code: 'EMPTY_FILE' });

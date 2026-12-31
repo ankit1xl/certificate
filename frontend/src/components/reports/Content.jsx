@@ -54,7 +54,7 @@ export default function Content({ report, set, options, names, onNames, errors, 
             const keys = open(g);
             return (
               <div key={g.key} role="group" aria-label={g.label} className="rounded-md border border-line">
-                <div className="flex flex-wrap items-center gap-x-3 border-b border-line bg-sunken px-3 py-1"><h4 className="font-semibold">{g.label}</h4><span className="text-sm text-muted">{count(keys)} of {g.sections.length} ticked</span>
+                <div className="ui-group-head flex flex-wrap items-center gap-x-3 border-b border-line bg-sunken px-3 py-1"><h4 className="font-semibold">{g.label}</h4><span className="text-sm text-muted">{count(keys)} of {g.sections.length} ticked</span>
                   {keys.length > 1 && <Button size="sm" variant="ghost" className="ml-auto" aria-label={`${count(keys) === keys.length ? 'Untick' : 'Tick'} all in ${g.label}`} onClick={() => tick(keys, count(keys) !== keys.length)}>{count(keys) === keys.length ? 'Untick all' : 'Tick all'}</Button>}</div>
                 {g.locked && <p className="flex gap-2 px-3 pt-2 text-sm"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden />{g.lockReason ?? 'Your role cannot use these parts.'}</p>}
                 <ul className="px-3">

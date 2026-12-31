@@ -1,11 +1,13 @@
 import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
+import LessonProgress from '../models/LessonProgress.js';
 import Student from '../models/Student.js';
 import AppError, { notFound } from '../utils/AppError.js';
 import { audit } from '../utils/audit.js';
 import env from '../config/env.js';
 import { issueEligible } from './certificateService.js';
 import { queueEmail } from './emailService.js';
+import { finishable, requirements } from './lessonRules.js';
 import { b, notify } from './notifyService.js';
 
 const percent = (part, whole) => (whole ? Math.min(100, Math.round((part / whole) * 100)) : 0);
@@ -37,25 +39,26 @@ export async function assignCourse({ studentId, courseId, certificateTypes }, ct
   return enrollment;
 }
 
-async function saveAndIssue(enrollment, course) {
-  const needed = course.eligibility.completion.requiredProgressPercent;
-  const done = enrollment.markedCompleteBy || (course.materials.length > 0 && enrollment.progressPercent >= needed);
-  if (done && enrollment.status === 'active') enrollment.set({ status: 'completed', completedAt: new Date() });
+/**
+ * Saves what was changed, brings progress and status in line with the finished lessons, and issues what has been earned.
+ * Progress is only written while the finished lessons are still the ones it was counted from, so simultaneous requests cannot leave an old figure behind.
+ */
+export async function saveAndIssue(enrollment, course) {
   await enrollment.save();
+  const { requiredProgressPercent } = course.eligibility.completion;
+  for (;;) {
+    const e = await Enrollment.findById(enrollment._id).lean();
+    if (!e) throw notFound('Enrollment');
+    const ids = new Set(e.completedMaterials?.map(String));
+    const progressPercent = percent(course.materials.filter((m) => ids.has(String(m._id))).length, course.materials.length);
+    const done = e.markedCompleteBy || (course.materials.length > 0 && progressPercent >= requiredProgressPercent);
+    const change = { ...(progressPercent !== e.progressPercent && { progressPercent }), ...(done && e.status === 'active' && { status: 'completed', completedAt: new Date() }) };
+    if (!Object.keys(change).length) break;
+    const { matchedCount } = await Enrollment.updateOne({ _id: e._id, status: e.status, completedMaterials: e.completedMaterials ?? { $exists: false } }, { $set: change });
+    if (matchedCount) break;
+  }
   await issueEligible(enrollment._id);
-  return enrollment;
-}
-
-export async function setMaterialDone(studentId, enrollmentId, materialId, done) {
-  const enrollment = await Enrollment.findOne({ _id: enrollmentId, student: studentId, status: { $in: ['active', 'completed'] } });
-  if (!enrollment) throw notFound('Course');
-  const course = await Course.findById(enrollment.course);
-  if (!course.materials.id(materialId)) throw notFound('Material');
-  const ids = new Set(enrollment.completedMaterials.map(String));
-  if (done) ids.add(String(materialId)); else ids.delete(String(materialId));
-  enrollment.completedMaterials = [...ids];
-  enrollment.progressPercent = percent(course.materials.filter((m) => ids.has(String(m._id))).length, course.materials.length);
-  return saveAndIssue(enrollment, course);
+  return Enrollment.findById(enrollment._id);
 }
 
 export async function updateEnrollment(id, { sessionsAttended, markComplete, cancel }, ctx) {
@@ -76,18 +79,26 @@ export async function updateEnrollment(id, { sessionsAttended, markComplete, can
     enrollment.set({ sessionsAttended, attendancePercent: percent(sessionsAttended, total) });
   }
   if (markComplete) enrollment.markedCompleteBy = ctx.user._id;
-  await saveAndIssue(enrollment, course);
+  const saved = await saveAndIssue(enrollment, course);
   await audit(ctx, 'enrollment.updated', 'Enrollment', id, { summary: markComplete ? 'Marked complete' : `Attendance: ${sessionsAttended} sessions` });
-  return enrollment;
+  return saved;
 }
 
-/** Re-checks everyone in a course after its rules change (more sessions, lower threshold, new expert exam). */
+/** Re-checks everyone in a course after its rules change (more sessions, lower threshold, new expert exam, other lessons). */
 export async function recheckCourse(courseId) {
   const course = await Course.findById(courseId);
+  const provable = course.materials.some((m) => requirements(m, course.learning).auto);
   for await (const e of Enrollment.find({ course: courseId, status: { $in: ['active', 'completed'] } }).cursor()) {
-    const ids = new Set(e.completedMaterials.map(String));
+    // Someone may already have proven all that is now asked for, for example after a quiz was removed.
+    if (provable) {
+      const progress = new Map((await LessonProgress.find({ enrollment: e._id }).lean()).map((p) => [String(p.material), p]));
+      const ids = finishable(course, new Set(e.completedMaterials.map(String)), progress, new Date());
+      if (ids.length) {
+        await Enrollment.updateOne({ _id: e._id }, { $addToSet: { completedMaterials: { $each: ids } } });
+        await LessonProgress.updateMany({ enrollment: e._id, material: { $in: ids }, doneAt: null }, { doneAt: new Date() });
+      }
+    }
     e.attendancePercent = percent(e.sessionsAttended, course.eligibility.attendance.totalSessions);
-    e.progressPercent = percent(course.materials.filter((m) => ids.has(String(m._id))).length, course.materials.length);
     await saveAndIssue(e, course);
   }
 }

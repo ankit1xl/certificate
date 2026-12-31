@@ -166,7 +166,7 @@ export const SOURCES = {
     ],
   },
   'admin-courses': {
-    name: 'Courses', model: Course, scope: staff('courses.view'), select: '-materials.body -description', query: v.course.list.query,
+    name: 'Courses', model: Course, scope: staff('courses.view'), select: '-materials.body -materials.quiz -description', query: v.course.list.query,
     hidden: ({ asked }) => (asked.has('status') ? {} : { archivedAt: null }), params: { status: (s) => COURSE_MATCH[s]() },
     columns: [
       col('title', 'Course', 'text', search), col('code', 'Code', 'text', search), choice('level', 'Level', o.LEVEL), col('durationHours', 'Duration (hours)', 'number'),

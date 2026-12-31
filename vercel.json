@@ -19,13 +19,14 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/verify/(.*)", "destination": "/api/index" },
+    { "source": "/(robots.txt|sitemap.xml)", "destination": "/api/index" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/((?!api/|verify/).*)",
+      "source": "/((?!api/|verify/|robots.txt|sitemap.xml).*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: blob: https://*.razorpay.com;object-src 'none';script-src 'self' https://checkout.razorpay.com;script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests;frame-src 'self' blob: https://api.razorpay.com https://checkout.razorpay.com;connect-src 'self' https://*.razorpay.com" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data: blob: https://*.razorpay.com;object-src 'none';script-src 'self' https://checkout.razorpay.com;script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests;frame-src 'self' blob: https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com;connect-src 'self' https://*.razorpay.com" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
         { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" },
         { "key": "Origin-Agent-Cluster", "value": "?1" },

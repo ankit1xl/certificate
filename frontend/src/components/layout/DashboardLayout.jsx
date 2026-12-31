@@ -1,5 +1,5 @@
 // featureos:global-header@1.0.0
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from '@/components/header/Header';
 import Palette from '@/components/header/Palette';
@@ -14,8 +14,8 @@ import { useApi } from '@/lib/hooks';
 const RAIL = 'cert.sidebarCollapsed';
 const isWide = () => matchMedia('(min-width: 1024px)').matches;
 
-/** The frame of every signed-in page. nav: [{ to, label, icon, permission? }] */
-export default function DashboardLayout({ nav, home, area }) {
+/** The frame of every signed-in page. nav: [{ to, label, icon, permission?, group? }]; look: its styles in src/look. */
+export default function DashboardLayout({ nav, home, area, look = null }) {
   const { can } = useAuth();
   const { pathname } = useLocation();
   const [rail, setRail] = useState(() => readStored(RAIL, false) === true);
@@ -35,6 +35,10 @@ export default function DashboardLayout({ nav, home, area }) {
   const askSignOut = useCallback(() => { setPanel(null); setDialog('signOut'); }, []);
   const closeDialog = useCallback((name) => setDialog((d) => (d === name ? null : d)), []);
 
+  useLayoutEffect(() => {
+    window.certDisplay.setLook(look);
+    return () => window.certDisplay.setLook(null);
+  }, [look]);
   useEffect(() => { // a window made wider must not come back to an open drawer
     const wide = matchMedia('(min-width: 1024px)');
     const close = () => setDrawerAt(null);
@@ -66,7 +70,7 @@ export default function DashboardLayout({ nav, home, area }) {
         <Sidebar nav={allowed} home={home} area={area} rail={rail} open={drawer} onClose={() => setDrawerAt(null)} />
         <div className="flex min-w-0 flex-1 flex-col" inert={drawer}>
           <Header area={area} nav={allowed} rail={rail} drawer={drawer} onToggleRail={toggleRail} onOpenDrawer={() => setDrawerAt(pathname)} />
-          <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"><div className="mx-auto max-w-6xl"><Suspense fallback={<Skeleton className="h-64" />}><Outlet /></Suspense></div></main>
+          <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"><div className="look-content mx-auto max-w-6xl"><Suspense fallback={<Skeleton className="h-64" />}><Outlet /></Suspense></div></main>
         </div>
         {dialog === 'palette' && <Palette pages={pages} onClose={() => closeDialog('palette')} onSignOut={askSignOut} onToggleSidebar={toggleSidebar} />}
         {dialog === 'signOut' && <SignOutDialog onClose={() => closeDialog('signOut')} />}

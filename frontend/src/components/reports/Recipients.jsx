@@ -22,7 +22,7 @@ export default function Recipients({ value, onChange, limit, me, error, warning,
   const mine = me && !value.includes(me.toLowerCase());
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">Email addresses</label>
+      <label htmlFor={id} className="ui-label mb-1.5 block text-sm font-semibold">Email addresses</label>
       <div className={`flex flex-wrap items-center gap-2 rounded-md border bg-surface p-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${error ? 'border-bad' : 'border-field'}`}>
         {value.length > 0 && (
           <ul aria-label="People who get this report" className="contents">

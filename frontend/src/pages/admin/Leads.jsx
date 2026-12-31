@@ -1,5 +1,5 @@
 // featureos:table-standard-format1@1.8.2
-import { CircleUser, Flag, ListChecks, Mail, PanelRightOpen } from 'lucide-react';
+import { BadgeCheck, CalendarClock, CircleUser, Flag, Inbox, ListChecks, Mail, PanelRightOpen, ThumbsUp } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import DataTable from '@/components/table/DataTable';
@@ -54,7 +54,7 @@ export default function Leads() {
   const people = (staff.data ?? []).map((s) => ({ value: s._id, label: s.name }));
   return (
     <><PageHeader title="CRM / Leads" text="Every form on the website arrives here." />
-      {stats.data && <StatStrip><Stat label="New" value={number(count('new'))} to="/admin/leads?status=new" /><Stat label="Follow-ups due" value={number(stats.data.dueFollowUps)} to={`/admin/leads?filter=${encodeURIComponent(due)}`} /><Stat label="Interested" value={number(count('interested'))} to="/admin/leads?status=interested" /><Stat label="Converted" value={number(count('converted'))} to="/admin/leads?status=converted" /></StatStrip>}
+      {stats.data && <StatStrip><Stat icon={Inbox} label="New" value={number(count('new'))} to="/admin/leads?status=new" /><Stat icon={CalendarClock} label="Follow-ups due" value={number(stats.data.dueFollowUps)} to={`/admin/leads?filter=${encodeURIComponent(due)}`} /><Stat icon={ThumbsUp} label="Interested" value={number(count('interested'))} to="/admin/leads?status=interested" /><Stat icon={BadgeCheck} label="Converted" value={number(count('converted'))} to="/admin/leads?status=converted" /></StatStrip>}
       <DataTable ref={table} onChanged={stats.reload} source="admin-leads" name="Leads" url="/admin/leads" empty={{ title: 'No leads yet', text: 'Enquiries from the website appear here as soon as they are sent.' }}
         quickFilters={[
           { name: 'source', label: 'Source', link: true, options: (stats.data?.sources ?? []).map((s) => ({ value: s, label: s })) }, { name: 'assignedTo', label: 'Assigned to', link: true, options: people }, { name: 'status', label: 'Status', link: true, options: options(STATUS.lead) }, { name: 'from', label: 'Received from', type: 'date', link: true }, { name: 'to', label: 'Received to', type: 'date', link: true },

@@ -14,7 +14,7 @@ export default function Delivery({ report, set, limits, mail, preview, errors, f
       </div>
       <Field label="Message" as="textarea" rows={3} optional value={report.note} maxLength={limits.note} onChange={(e) => set({ note: e.target.value })} error={errors.note} hint={`Shown at the top of the email, with your name. ${report.note.length}/${limits.note}`} />
       <fieldset id="field-formats" tabIndex={-1} className="scroll-mt-24" aria-describedby={errors.formats ? 'formats-error' : undefined}>
-        <legend className="text-sm font-semibold">Files attached to the email</legend>
+        <legend className="ui-legend text-sm font-semibold">Files attached to the email</legend>
         <Checkbox label="PDF" hint="A summary and the parts you chose. Easy to read and print." checked={report.formats.pdf} onChange={(e) => set({ formats: { ...report.formats, pdf: e.target.checked } })} />
         <Checkbox label="Excel workbook" hint="A Summary sheet, one sheet for each part, and the extra sheets you chose." checked={report.formats.xlsx} onChange={(e) => set({ formats: { ...report.formats, xlsx: e.target.checked } })} />
         {errors.formats && <p id="formats-error" className="mt-1 text-sm text-bad">{errors.formats}</p>}

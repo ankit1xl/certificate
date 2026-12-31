@@ -241,7 +241,7 @@ test('vercel.json repeats the security headers of the app and stays inside the f
   const names = /^(content-security-policy|cross-origin-(opener|resource)-policy|origin-agent-cluster|referrer-policy|strict-transport-security|x-(?!powered).*)$/;
   assert.deepEqual(ours, Object.fromEntries(Object.entries(headers).filter(([k]) => names.test(k))));
   const pages = new RegExp(`^${config.headers[0].source}$`);
-  assert.deepEqual(['/', '/login', '/admin/verify/x', '/api/health', '/verify/CERT-1'].map((p) => pages.test(p)), [true, true, true, false, false]);
+  assert.deepEqual(['/', '/login', '/admin/verify/x', '/api/health', '/verify/CERT-1', '/robots.txt', '/sitemap.xml'].map((p) => pages.test(p)), [true, true, true, false, false, false, false]);
   assert.match(config.crons[0].schedule, /^\d+ \d+ \* \* \*$/);
   assert.ok(config.functions['api/index.js'].maxDuration <= 300);
 });

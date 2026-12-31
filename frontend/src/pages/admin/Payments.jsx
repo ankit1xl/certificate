@@ -12,7 +12,7 @@ export default function Payments() {
   const { can } = useAuth();
   const partners = useApi(can('partners.view') ? '/admin/partners' : null, { limit: 100 });
   useTitle('Payments');
-  return <><PageHeader title="Payments" /><DataTable source="admin-payments" name="Payments" url="/admin/payments" empty={{ title: 'No payments yet', text: 'Orders appear when partners confirm an upload.' }}
+  return <><PageHeader title="Payments" text="Partner orders, payments and refunds." /><DataTable source="admin-payments" name="Payments" url="/admin/payments" empty={{ title: 'No payments yet', text: 'Orders appear when partners confirm an upload.' }}
     quickFilters={[{ name: 'partner', label: 'Partner', link: true, options: (partners.data ?? []).map((p) => ({ value: p._id, label: p.organizationName })) }, { name: 'status', label: 'Status', link: true, options: options(STATUS.payment) }, { name: 'from', label: 'From', type: 'date', link: true }, { name: 'to', label: 'To', type: 'date', link: true }]}
     columns={[
       { key: 'orderRef', label: 'Order', locked: true, pinned: true, fill: true, cell: (p) => <Two a={p.orderRef} b={PURPOSE[p.purpose]} to={`/admin/payments/${p._id}`} /> }, { key: 'purpose', label: 'For', options: options(PURPOSE), hidden: true }, { key: 'partner', label: 'Partner', value: (p) => p.partner?.organizationName }, { key: 'uploadName', label: 'Upload', value: (p) => p.upload?.originalName, hidden: true },

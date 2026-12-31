@@ -1,17 +1,22 @@
+import { Award, BadgeCheck, CalendarCheck } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import LeadForm from '@/components/LeadForm';
-import { Card, Loaded, TextLink } from '@/components/ui';
+import { IconTile } from '@/components/site';
+import PageBanner from '@/components/site/PageBanner';
+import { Card, Loaded } from '@/components/ui';
 import { useApi, useTitle } from '@/lib/hooks';
 import { CERT_TYPE, LEVEL } from '@/lib/labels';
 
+const ICON = { attendance: CalendarCheck, completion: Award, expert: BadgeCheck };
 export default function CourseDetail() {
   const { slug } = useParams();
   const query = useApi(`/courses/${encodeURIComponent(slug)}`);
-  useTitle(query.data?.title);
+  const course = query.data;
+  useTitle(course?.title, course?.summary);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <TextLink to="/courses" className="text-sm">← All courses</TextLink>
-      <div className="mt-3"><Loaded query={query}>{(c) => {
+    <>
+      <PageBanner back={{ to: '/courses', label: 'All courses' }} title={course?.title ?? 'Course'} text={course && `${LEVEL[course.level]}${course.durationHours > 0 ? `, ${course.durationHours} hours` : ''}`} />
+      <div className="site-width site-body"><Loaded query={query}>{(c) => {
         const { attendance, completion } = c.eligibility;
         const how = {
           attendance: `Attend at least ${attendance.thresholdPercent}% of the ${attendance.totalSessions} sessions.`,
@@ -19,17 +24,16 @@ export default function CourseDetail() {
           expert: 'Complete the course and pass the expert examination.',
         };
         return (
-          <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-            <div className="space-y-8">
-              <header><h1 className="font-serif text-4xl font-semibold">{c.title}</h1><p className="mt-2 text-muted">{LEVEL[c.level]}{c.durationHours > 0 && `, ${c.durationHours} hours`}</p></header>
+          <div className="site-beside">
+            <div className="site-course">
               <p className="max-w-prose text-lg whitespace-pre-line">{c.description || c.summary}</p>
-              {c.materials.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">What you will cover</h2><ol className="list-decimal space-y-1.5 pl-5">{c.materials.map((m, i) => <li key={`${i}-${m.title}`}>{m.title}</li>)}</ol></section>}
-              {c.certificateTypes.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">Certificates you can earn</h2><dl className="space-y-3">{c.certificateTypes.map((t) => <div key={t}><dt className="font-semibold">{CERT_TYPE[t]}</dt><dd className="text-muted">{how[t]}</dd></div>)}</dl></section>}
+              {c.materials.length > 0 && <section><h2>What you will cover</h2><ol className="site-steps">{c.materials.map((m, i) => <li key={`${i}-${m.title}`}>{m.title}</li>)}</ol></section>}
+              {c.certificateTypes.length > 0 && <section><h2>Certificates you can earn</h2><dl className="site-earn">{c.certificateTypes.map((t) => <div key={t}><dt><IconTile icon={ICON[t]} />{CERT_TYPE[t]}</dt><dd>{how[t]}</dd></div>)}</dl></section>}
             </div>
-            <Card title="Ask about this course" className="self-start"><LeadForm key={c._id} source="Course page" enquiryType="course" courseId={c._id} /></Card>
+            <Card title="Ask about this course" className="site-stay"><LeadForm key={c._id} source="Course page" enquiryType="course" courseId={c._id} /></Card>
           </div>
         );
       }}</Loaded></div>
-    </div>
+    </>
   );
 }

@@ -158,11 +158,11 @@ function Editor({ saved, start, options, base }) {
     <>
       <PageHeader title={isNew ? 'New report' : saved.name} back={{ to: base, label: 'Scheduled reports' }} text={isNew ? 'Choose what goes in it, who gets it and when. The preview shows exactly what people will get.' : sentence({ ...report, createdBy: saved.createdBy }, options, user._id)} />
       {saved?.blockedReason && <p className="mb-4 rounded-md bg-warn-soft p-3 text-warn">{saved.blockedReason}</p>}
-      <div role="group" aria-label="Show" className="mb-4 grid grid-cols-2 gap-1 rounded-md bg-sunken p-1 xl:hidden">
-        {[['form', 'Settings'], ['preview', 'Preview']].map(([v, label]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className="min-h-11 rounded font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-sm">{label}</button>)}
+      <div role="group" aria-label="Show" className="ui-tabs mb-4 grid grid-cols-2 gap-1 rounded-md bg-sunken p-1 xl:hidden">
+        {[['form', 'Settings'], ['preview', 'Preview']].map(([v, label]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className="ui-tab min-h-11 rounded font-semibold text-muted aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-sm">{label}</button>)}
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <div className={`min-w-0 rounded-lg border border-line bg-surface ${view === 'form' ? '' : 'max-xl:hidden'}`}>
+        <div className={`ui-card min-w-0 rounded-lg border border-line bg-surface ${view === 'form' ? '' : 'max-xl:hidden'}`}>
           <nav aria-label="Steps" className="border-b border-line p-2">
             <ol className="grid grid-cols-2 gap-1 sm:grid-cols-4 xl:grid-cols-2">
               {STEPS.map((label, i) => {
@@ -184,7 +184,7 @@ function Editor({ saved, start, options, base }) {
                 {failure.list?.length > 0 && <ul className="mt-1 space-y-1 text-sm">{failure.list.map((p) => <li key={p.field}><button type="button" className="text-left underline underline-offset-2" onClick={() => show(p.field, p.step)}>Step {p.step + 1}: {p.message}</button></li>)}</ul>}
               </div>
             )}
-            <h2 ref={heading} tabIndex={-1} className="scroll-mt-24 text-lg font-semibold outline-none">{step + 1}. {STEPS[step]}</h2>
+            <h2 ref={heading} tabIndex={-1} className="ui-card-title scroll-mt-24 text-lg font-semibold outline-none">{step + 1}. {STEPS[step]}</h2>
             <p className="mt-0.5 mb-5 text-sm text-muted">{hintFor(step, options.timezone)}</p>
             {step === 0 && <Content report={report} set={set} options={options} names={names} onNames={setNames} errors={errors} onMode={changeMode} modeNote={notes.mode} payload={preview} nextPeriod={timing.data?.periodLabel} />}
             {step === 1 && (
@@ -206,7 +206,7 @@ function Editor({ saved, start, options, base }) {
         </div>
         <div className={`min-w-0 xl:sticky xl:top-20 ${view === 'preview' ? '' : 'max-xl:hidden'}`}><Preview report={preview} recipients={payload.recipients} options={options} nextRun={timing.data?.nextRuns?.[0]} /></div>
       </div>
-      <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-t-lg lg:border-x">
+      <div className="ui-save-bar sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-t-lg lg:border-x">
         <p className="mr-auto flex items-center gap-2 text-sm text-muted max-sm:hidden" role="status">{dirty && <span aria-hidden className="size-2 rounded-full bg-warn" />}{statusLine}</p>
         <Button variant="ghost" className="max-sm:px-3" onClick={() => guard.leave(base)}>Cancel</Button>
         <Button variant="secondary" className="max-sm:px-3" icon={Send} onClick={() => setTesting(true)}>Send a test…</Button>
@@ -226,7 +226,7 @@ function ReadOnly({ report, options, base }) {
       <PageHeader title={report.name} back={{ to: base, label: 'Scheduled reports' }} text={sentence(report, options, user._id)} />
       <p className="mb-6 flex gap-2 rounded-md bg-primary-soft p-3 text-primary"><Lock className="mt-0.5 size-5 shrink-0" aria-hidden />{report.readOnlyReason ?? 'You can look at this report, but not change it.'}</p>
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <dl className="space-y-4 rounded-lg border border-line bg-surface p-5">
+        <dl className="ui-card space-y-4 rounded-lg border border-line bg-surface p-5">
           {[['Covers', report.coversLine], ['Shows', [...parts, ...sheets].map((s) => s.label).join(', ') + (report.loginHistory ? ', Login history' : '')], ['Goes to', report.recipients.join(', ')], ['Sent', `${scheduleLabel(report.schedule)} (${report.schedule.timezone})`], ['Subject', report.subject || report.name], ['Message', report.note || 'None']].map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words">{v}</dd></div>)}
           <div><dt className="text-sm text-muted">What people received</dt><dd className="mt-1"><Button variant="secondary" size="sm" icon={HistoryIcon} to={`${base}?tab=history&s_report=${report._id}`}>Open sent history</Button></dd></div>
         </dl>

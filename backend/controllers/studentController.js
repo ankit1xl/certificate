@@ -8,6 +8,7 @@ import * as accounts from '../services/accountService.js';
 import { unmetConditions, withSharing } from '../services/certificateService.js';
 import * as enrollments from '../services/enrollmentService.js';
 import * as exams from '../services/examService.js';
+import * as lessons from '../services/lessonService.js';
 import { syncSearch } from '../services/search/index.js';
 import { queryAll, querySource } from '../services/tables/index.js';
 import { validate } from '../middleware/validationMiddleware.js';
@@ -42,17 +43,21 @@ export const courses = async (req, res) => ok(res, await myCourses(req.student._
 export const courseDetail = async (req, res) => {
   const enrollment = await Enrollment.findOne({ _id: req.valid.params.id, student: req.student._id, status: OPEN }).populate('course', '-assignedPartners -partnerAccess');
   if (!enrollment) throw notFound('Course');
+  const materials = await lessons.studentLessons(enrollment, enrollment.course);
   const certificates = await Certificate.find({ enrollment: enrollment._id, isCurrent: true }).select('type status').lean();
   const goals = await Promise.all(enrollment.entitlements.map(async ({ certificateType: type }) => {
     const certificate = certificates.find((c) => c.type === type);
     return { type, issued: Boolean(certificate), status: certificate?.status, unmet: certificate ? [] : await unmetConditions(enrollment, enrollment.course, type) };
   }));
-  ok(res, { enrollment, goals });
+  // The stored lessons hold the quiz answers, so they are always replaced by what the student may see.
+  const own = enrollment.toObject();
+  ok(res, { enrollment: { ...own, course: { ...own.course, materials } }, goals });
 };
-export const setMaterial = async (req, res) => {
-  const { enrollmentId, materialId } = req.valid.params;
-  ok(res, await enrollments.setMaterialDone(req.student._id, enrollmentId, materialId, req.valid.body.done));
-};
+const onLesson = (work) => async (req, res) => ok(res, await work(req.student._id, req.valid.params, req.valid.body));
+export const setMaterial = onLesson((student, params, { done }) => lessons.setMaterialDone(student, params, done));
+export const openLesson = onLesson(lessons.openLesson);
+export const watchLesson = onLesson(lessons.reportWatch);
+export const answerQuiz = onLesson((student, params, { answers }) => lessons.submitQuiz(student, params, answers));
 export const examList = async (req, res) => ok(res, await exams.listExams(req.student._id));
 export const startExam = async (req, res) => ok(res, exams.publicAttempt(await exams.startExam(req.student._id, req.valid.params.id)));
 export const attempt = async (req, res) => ok(res, exams.publicAttempt(await exams.getAttempt(req.student._id, req.valid.params.id)));

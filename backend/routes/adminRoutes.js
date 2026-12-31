@@ -7,10 +7,11 @@ import * as leads from '../controllers/leadController.js';
 import * as partners from '../controllers/partnerController.js';
 import * as payments from '../controllers/paymentController.js';
 import * as pricing from '../controllers/pricingController.js';
+import { updateLegal } from '../controllers/siteController.js';
 import * as students from '../controllers/studentController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 import { requirePermission as may, requireRole } from '../middleware/roleMiddleware.js';
-import { iconUpload, imageUpload } from '../middleware/uploadMiddleware.js';
+import { iconUpload, documentUpload, imageUpload } from '../middleware/uploadMiddleware.js';
 import { validate as check } from '../middleware/validationMiddleware.js';
 import { idParam } from '../validators/common.js';
 import * as v from '../validators/index.js';
@@ -34,6 +35,8 @@ r.put('/enrollments/:id', may('students.manage'), check(v.enrollment.update), st
 r.get('/partners', may('partners.view'), check(v.partner.list), partners.list);
 r.get('/partners/:id', may('partners.view'), id, partners.detail);
 r.put('/partners/:id', may('partners.manage'), check(v.partner.adminUpdate), partners.update);
+r.get('/partners/:id/documents/:key', may('partners.manage'), check(v.partner.document), partners.downloadDocument);
+r.post('/partners/:id/documents/:key', may('partners.manage'), check(v.partner.document), documentUpload, partners.replaceDocument);
 r.post('/partners/:id/status', may('partners.manage'), check(v.partner.status), partners.setStatus);
 
 r.get('/uploads', may('partners.view'), check(v.upload.list), partners.allUploads);
@@ -87,6 +90,7 @@ r.delete('/leads/:id', may('leads.manage'), id, leads.remove);
 
 r.get('/settings', may('settings.view'), admin.settings);
 r.put('/settings', may('settings.manage'), check(v.admin.settings), admin.updateSettings);
+r.put('/settings/legal/:key', may('settings.manage'), check(v.admin.legal), updateLegal);
 r.post('/settings/logo', may('settings.manage'), imageUpload, certs.uploadLogo);
 r.post('/settings/favicon', may('settings.manage'), iconUpload, certs.uploadFavicon);
 r.get('/audit-logs', may('settings.view'), check(v.admin.audit), admin.auditLogs);

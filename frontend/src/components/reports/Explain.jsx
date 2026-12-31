@@ -38,7 +38,7 @@ export default function Explain({ about, lines, children, className = '' }) {
         {children ?? <Info className="size-4" aria-hidden />}
       </button>
       <span ref={panel} id={id} role="tooltip" popover="manual" onMouseEnter={() => clearTimeout(timer.current)} onMouseLeave={later}
-        className="fixed inset-auto m-0 max-h-[70dvh] w-max max-w-[min(24rem,calc(100vw-40px))] overflow-y-auto rounded-lg border border-line bg-surface p-3 text-left text-sm font-normal whitespace-normal text-text normal-case shadow-lg">
+        className="ui-popover fixed inset-auto m-0 max-h-[70dvh] w-max max-w-[min(24rem,calc(100vw-40px))] overflow-y-auto rounded-lg border border-line bg-surface p-3 text-left text-sm font-normal whitespace-normal text-text normal-case shadow-lg">
         {rows.map(([label, text], i) => <span key={i} className="block not-first:mt-2">{label && <span className="block font-semibold">{label}</span>}{text}</span>)}
       </span>
     </>

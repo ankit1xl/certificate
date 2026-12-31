@@ -1,4 +1,5 @@
 // featureos:table-standard-format1@1.8.2
+import { CreditCard, ReceiptIndianRupee } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import PriceBreakdown from '@/components/PriceBreakdown';
@@ -42,8 +43,8 @@ export default function PaymentDetail() {
         </PageHeader>
         {p.needsReview && <div className="mb-6"><FormError error={{ message: p.needsReview }} /></div>}
         <div className="grid items-start gap-6 xl:grid-cols-2">
-          <Card title="Payment" action={<Status of={STATUS.payment} value={p.status} />}><Details items={[['Partner', <TextLink key="p" to={`/admin/partners/${p.partner?._id}`}>{p.partner?.organizationName}</TextLink>], ['File', p.upload?.originalName], ['Amount', money(p.amount)], ['Refunded', money(p.refundedAmount)], ['Created', dateTime(p.createdAt)], ['Paid', dateTime(p.paidAt)], ['Method', p.paidAt ? PAY_METHOD[p.method] : null], ['Reference', p.gatewayPaymentId ?? p.offlineReference], ['Razorpay order', p.gatewayOrderId], p.failureReason && ['Failure reason', p.failureReason]]} /></Card>
-          <Card title="Breakdown at order time"><PriceBreakdown quote={p.pricingSnapshot} /></Card>
+          <Card icon={CreditCard} title="Payment" action={<Status of={STATUS.payment} value={p.status} />}><Details items={[['Partner', <TextLink key="p" to={`/admin/partners/${p.partner?._id}`}>{p.partner?.organizationName}</TextLink>], ['File', p.upload?.originalName], ['Amount', money(p.amount)], ['Refunded', money(p.refundedAmount)], ['Created', dateTime(p.createdAt)], ['Paid', dateTime(p.paidAt)], ['Method', p.paidAt ? PAY_METHOD[p.method] : null], ['Reference', p.gatewayPaymentId ?? p.offlineReference], ['Razorpay order', p.gatewayOrderId], p.failureReason && ['Failure reason', p.failureReason]]} /></Card>
+          <Card icon={ReceiptIndianRupee} title="Breakdown at order time"><PriceBreakdown quote={p.pricingSnapshot} /></Card>
           {p.refunds.length > 0 && <div className="min-w-0 xl:col-span-2"><DataTable title="Refunds" name="Refunds" key={p.refundedAmount} url={`/admin/payments/${id}/refunds`} source="admin-payment-refunds" params={{ payment: id }} rowName={(r) => `refund of ${money(r.amount)}`} columns={[{ key: 'at', label: 'Date', type: 'datetime', locked: true }, { key: 'reason', label: 'Reason', fill: true }, { key: 'by', label: 'Recorded by', hidden: true, value: (r) => r.by?.name }, { key: 'gatewayRefundId', label: 'Refund ID', hidden: true }, { key: 'amount', label: 'Amount', type: 'money' }]} /></div>}
         </div>
         {dialog === 'refund' && <Refund payment={p} onClose={() => setDialog(null)} onSaved={query.reload} />}

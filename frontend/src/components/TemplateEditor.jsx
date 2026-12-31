@@ -1,3 +1,4 @@
+import { Eye, Palette } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Button, Card, Field, FormError } from '@/components/ui';
@@ -25,7 +26,7 @@ export default function TemplateEditor({ template: t, canManage, onSaved }) {
   }, [t]);
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[24rem_1fr]">
-      <Card title={`${CERT_TYPE[t.type]} certificate`}>
+      <Card icon={Palette} title={`${CERT_TYPE[t.type]} certificate`}>
         <form noValidate onSubmit={submit(async (v) => { toast.success((await api.put(`/admin/certificate-templates/${t.type}`, v)).message); onSaved(); })}>
           <fieldset disabled={!canManage} className="space-y-4">
             <Field label="Design" as="select" options={LAYOUTS} {...register('layout')} /><Field label="Title" error={errors.title} {...register('title')} /><Field label="Opening line" error={errors.preamble} {...register('preamble')} />
@@ -38,7 +39,7 @@ export default function TemplateEditor({ template: t, canManage, onSaved }) {
           <div className="mt-5 flex flex-wrap gap-2">{canManage && <Button type="submit" busy={isSubmitting}>Save template</Button>}<Button variant="secondary" busy={busy === 'preview'} onClick={preview}>Update preview</Button></div>
         </form>
       </Card>
-      <Card title="Preview">{url ? <iframe title="Certificate preview" src={`${url}#toolbar=0&view=FitH`} className="aspect-[1.35] w-full rounded border border-line" /> : <p className="py-24 text-center text-muted">Preparing preview…</p>}<p className="mt-3 text-sm text-muted">Certificates that are already issued do not change.</p></Card>
+      <Card icon={Eye} title="Preview">{url ? <iframe title="Certificate preview" src={`${url}#toolbar=0&view=FitH`} className="aspect-[1.35] w-full rounded border border-line" /> : <p className="py-24 text-center text-muted">Preparing preview…</p>}<p className="mt-3 text-sm text-muted">Certificates that are already issued do not change.</p></Card>
     </div>
   );
 }

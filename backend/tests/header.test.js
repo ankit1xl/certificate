@@ -293,7 +293,7 @@ test('real events notify the right people and never the person who caused them',
   const root = await makeAdmin(); await makeUser('admin', 'helper@example.test', { name: 'Helper', permissions: ['leads.manage', 'partners.view'] });
   const helper = await login('helper@example.test');
   const organization = { organizationName: 'New Org', contactPerson: 'Nia Org', address: '1 Road', organizationType: 'College or university', phone: '9999999999', email: 'nia@example.test', password: 'Password123' };
-  assert.equal((await api.post('/api/partners/register').send(organization)).status, 201);
+  assert.equal((await api.post('/api/partners/register').field({ ...organization, country: 'IS' }).attach('registration', Buffer.from('%PDF-1.4'), 'r.pdf')).status, 201);
   assert.deepEqual(await kinds(root), ['partner_applied']); // not also told about the matching lead
   assert.deepEqual(await kinds(helper), ['lead_new']);
   const partner = await Partner.findOne({ email: 'nia@example.test' });

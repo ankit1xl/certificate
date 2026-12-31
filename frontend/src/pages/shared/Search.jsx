@@ -52,7 +52,7 @@ function Filters({ state, facets, set, clear, count, today }) {
         const values = facets?.[facet] ?? [];
         const all = [...values, ...state[facet].filter((v) => !values.some((x) => x.value === v)).map((value) => ({ value, count: 0 }))]; // a ticked value never disappears
         return all.length > 0 && (
-          <fieldset key={facet} className="mb-3.5 border-b border-line pb-3.5"><legend className="mb-1 text-xs font-semibold tracking-wide text-muted uppercase">{title}</legend>
+          <fieldset key={facet} className="mb-3.5 border-b border-line pb-3.5"><legend className="ui-legend mb-1 text-xs font-semibold tracking-wide text-muted uppercase">{title}</legend>
             {all.map(({ value, count: n }) => <label key={value} className="flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-1 text-sm hover:bg-sunken pointer-coarse:min-h-11"><input type="checkbox" name={facet} value={value} checked={state[facet].includes(value)} onChange={() => toggle(facet, value)} className="size-4 shrink-0 accent-primary" /><span className="min-w-0 flex-1 truncate">{nameOf(facet, value)}</span><span className="text-muted tabular-nums">{n}</span></label>)}
           </fieldset>
         );
@@ -63,7 +63,7 @@ function Filters({ state, facets, set, clear, count, today }) {
     </>
   );
 }
-const Panel = ({ icon: Icon, title, children, role }) => <div role={role} className="flex flex-col items-center gap-2 rounded-xl border border-line bg-surface px-6 py-13 text-center"><Icon className="size-8 text-muted" aria-hidden /><h2 className="font-semibold break-words">{title}</h2>{children}</div>;
+const Panel = ({ icon: Icon, title, children, role }) => <div role={role} className="ui-card flex flex-col items-center gap-2 rounded-xl border border-line bg-surface px-6 py-13 text-center"><Icon className="ui-state-icon size-8 text-muted" aria-hidden /><h2 className="font-semibold break-words">{title}</h2>{children}</div>;
 
 function Result({ item, q }) {
   const Icon = moduleIcon(item.module);
@@ -115,20 +115,20 @@ export default function Search() {
     <>
       <PageHeader title="Search results" text={<>Showing everything matching <b className="font-semibold break-words text-text">{q}</b> across every module you can see.</>} />
       <div className="grid items-start gap-5 min-[901px]:grid-cols-[232px_minmax(0,1fr)]">
-        <aside aria-label="Filter results" className="sticky top-[calc(var(--header-h)+16px)] max-h-[calc(100dvh-var(--header-h)-32px)] overflow-y-auto rounded-xl border border-line bg-surface p-3.5 max-[900px]:hidden">{filters}</aside>
+        <aside aria-label="Filter results" className="ui-card sticky top-[calc(var(--header-h)+16px)] max-h-[calc(100dvh-var(--header-h)-32px)] overflow-y-auto rounded-xl border border-line bg-surface p-3.5 max-[900px]:hidden">{filters}</aside>
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <Button size="sm" variant="secondary" className="min-[901px]:hidden pointer-coarse:min-h-11" aria-haspopup="dialog" onClick={() => setSheet(true)}>Filters ({chips.length})</Button>
             <p role="status" className="mr-auto min-w-0 text-sm break-words text-muted">{pages.length > 0 ? <><b className="text-text tabular-nums">{total}</b> {total === 1 ? 'result' : 'results'} for “{q}”</> : loading ? 'Searching…' : ''}</p>
-            <select aria-label="Sort results" value={state.sort} onChange={(e) => set({ sort: e.target.value === 'relevance' ? '' : e.target.value })} className="h-9 rounded-md border border-field bg-surface px-2 text-sm pointer-coarse:h-11 pointer-coarse:text-base">{SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
+            <select aria-label="Sort results" value={state.sort} onChange={(e) => set({ sort: e.target.value === 'relevance' ? '' : e.target.value })} className="ui-input h-9 rounded-md border border-field bg-surface px-2 text-sm pointer-coarse:h-11 pointer-coarse:text-base">{SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
           </div>
           {chips.length > 0 && <ul aria-label="Active filters" className="mb-3 flex flex-wrap gap-2">{chips.map((c) => <li key={c.key} className="flex min-h-8 items-center gap-1 rounded-full bg-primary-soft pr-1.5 pl-3 text-sm font-medium text-primary">{c.text}<button type="button" aria-label={`Remove filter ${c.text}`} onClick={c.remove} className="grid size-6 place-items-center rounded-full hover:bg-surface pointer-coarse:size-10"><X className="size-3.5" aria-hidden /></button></li>)}</ul>}
           {limited && <p className="mb-3 flex gap-2 text-sm text-muted"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden />Your role ({roleName(user.role)}) does not include every module, so some records are left out of search.</p>}
           {waitingForDates ? <Panel icon={SearchIcon} title="Pick both dates to see results" />
             : error && !items.length ? <Panel role="alert" icon={CircleAlert} title={error.status === 429 ? 'Too many searches' : 'Search is unavailable'}><p className="max-w-md text-sm text-muted">{error.status === 429 ? 'Wait a few seconds, then try again.' : 'The search service did not answer. Your data is safe. Only search is affected.'}</p><Button className="mt-2" onClick={retry}>Try again</Button></Panel>
-              : loading && !items.length ? <div aria-hidden className="rounded-xl border border-line bg-surface p-4">{Array.from({ length: 4 }, (_, i) => <div key={i} className="mb-3.5 grid grid-cols-[32px_1fr_80px] items-center gap-3 last:mb-0"><span className="gh-shimmer h-8 rounded-lg" /><span className="gh-shimmer h-3 rounded-full" /><span className="gh-shimmer h-3 w-1/2 rounded-full" /></div>)}</div>
+              : loading && !items.length ? <div aria-hidden className="ui-card rounded-xl border border-line bg-surface p-4">{Array.from({ length: 4 }, (_, i) => <div key={i} className="mb-3.5 grid grid-cols-[32px_1fr_80px] items-center gap-3 last:mb-0"><span className="gh-shimmer h-8 rounded-lg" /><span className="gh-shimmer h-3 rounded-full" /><span className="gh-shimmer h-3 w-1/2 rounded-full" /></div>)}</div>
                 : items.length ? <>
-                  <ul ref={results} aria-label="Results" className="overflow-hidden rounded-xl border border-line bg-surface">{items.map((i) => <Result key={`${i.module} ${i.id}`} item={i} q={q} />)}</ul>
+                  <ul ref={results} aria-label="Results" className="ui-card overflow-hidden rounded-xl border border-line bg-surface">{items.map((i) => <Result key={`${i.module} ${i.id}`} item={i} q={q} />)}</ul>
                   {error && <p role="alert" className="mt-3 text-center text-sm text-bad">{error.status === 429 ? 'Too many searches. Try again in a few seconds.' : 'More results could not be loaded.'} <button type="button" className="font-semibold underline" onClick={retry}>Try again</button></p>}
                   {!error && items.length < total && <div className="flex justify-center p-3.5"><Button size="sm" variant="secondary" className="pointer-coarse:min-h-11" busy={loading} onClick={() => { from.current = items.length; set({ page: String(pages.length + 1) }); }}>Show {Math.min(SIZE, total - items.length)} more of {total}</Button></div>}
                 </> : <Panel icon={SearchIcon} title={`Nothing matches “${q}”`}><p className="max-w-md text-sm text-muted">Search looks at names, references, email addresses and titles, not the contents of files.</p><ul className="mt-2 list-inside list-disc space-y-1 text-left text-sm text-muted"><li>Check the spelling, or try fewer words.</li><li>Clear a filter. Filters narrow the search further.</li><li>Reference numbers work in full.</li></ul>{chips.length > 0 && <Button size="sm" variant="secondary" className="mt-3" onClick={clear}>Clear all filters</Button>}</Panel>}

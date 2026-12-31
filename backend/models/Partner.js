@@ -9,6 +9,12 @@ const schema = new mongoose.Schema({
   phone: { type: String, required: true, trim: true, maxlength: 20 },
   address: { type: String, trim: true, maxlength: 400 },
   organizationType: { type: String, trim: true, maxlength: 80 },
+  country: { type: String, uppercase: true, minlength: 2, maxlength: 2 }, // partners from before the documents have none
+  // Private papers. The storage key is left out of every normal read, so it cannot reach a browser.
+  documents: [{
+    _id: false, key: { type: String, enum: ['registration', 'tax', 'other'], required: true }, originalName: { type: String, maxlength: 255 },
+    contentType: String, size: Number, uploadedAt: Date, storageKey: { type: String, required: true, select: false },
+  }],
   gstNumber: { type: String, trim: true, uppercase: true },
   status: { type: String, enum: PARTNER_STATUSES, default: 'pending', index: true },
   statusReason: { type: String, maxlength: 500 },

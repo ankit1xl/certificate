@@ -45,6 +45,9 @@ test('file checks: type, content, columns; csv and xls work', async () => {
   assert.equal((await send(one.as, Buffer.from('Name,Email\nA,b@c.de'), 'a.csv')).body.code, 'MISSING_COLUMNS');
   const legacy = await send(one.as, Buffer.from(`${HEAD.join(',')}\nJosé P,j@example.test,,SAFE,Expert\n`, 'latin1'), 'old.csv');
   assert.equal(legacy.body.data.upload.rows[0].name, 'José P', 'older Excel encoding');
+  // The error report writes '+91… so that Excel does not calculate with it. That file has to work when it comes back.
+  const returned = await send(one.as, book([['Plus Phone', 'plus@example.test', "'+919876543210", 'SAFE', 'Expert']]), 'returned.xlsx');
+  assert.deepEqual([returned.body.data.upload.rows[0].phone, returned.body.data.upload.rows[0].valid], ['+919876543210', true]);
   for (const type of ['csv', 'xls']) {
     const res = await send(one.as, type === 'csv' ? Buffer.from(`${HEAD.join(',')}\nZoë K,z@example.test,,SAFE,Expert\n`) : book([['Zoë K', 'z@example.test', '', 'SAFE', 'Expert']], 'biff8'), `a.${type}`);
     assert.equal(res.body.data?.upload.validRows, 1, `${type}: ${res.body.message}`);

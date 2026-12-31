@@ -1,0 +1,102 @@
+/* Public pages other than the landing page: banner, sign-in family, courses, contact and verification results. Tokens and shared parts are in paper.css. */
+.site-banner { position: relative; overflow: hidden; background: linear-gradient(100deg, var(--bg) 20%, var(--sky)); isolation: isolate; }
+.site-banner .site-scene { position: absolute; z-index: -1; top: 0; right: 0; width: min(62%, 68rem); height: 100%; object-position: 100% 62%; -webkit-mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.04) 8%, rgb(0 0 0 / 0.2) 18%, rgb(0 0 0 / 0.6) 32%, #000 48%); mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.04) 8%, rgb(0 0 0 / 0.2) 18%, rgb(0 0 0 / 0.6) 32%, #000 48%); }
+.site-banner[data-slim] .site-scene { width: min(52%, 56rem); }
+.site-banner-text { display: flex; min-height: 21rem; max-width: 50%; flex-direction: column; justify-content: center; padding-block: 2.5rem 5.5rem; }
+.site-banner[data-slim] .site-banner-text { min-height: 17rem; padding-block: 2rem 4.5rem; }
+.site-banner h1 { margin-top: 0.5rem; font-size: clamp(2.125rem, 4.4vw, 3.5rem); overflow-wrap: anywhere; }
+.site-banner-lead { max-width: 34rem; margin-top: 1rem; color: var(--muted); font-size: 1.125rem; text-wrap: pretty; }
+.site-banner-edge { position: absolute; bottom: -1px; height: 4rem; }
+.site-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.875rem; }
+.site-crumb { display: inline-flex; min-height: 2.75rem; align-items: center; align-self: flex-start; color: var(--acc-ink); font-size: 0.875rem; font-weight: 600; }
+.site-crumb:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Content with something beside it */
+.site-beside { display: grid; align-items: start; gap: 2.5rem clamp(2rem, 5vw, 4.5rem); }
+.site-aside h2, .site-course h2, .site-meaning h2 { font-family: var(--site-serif); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; }
+.site-reach { display: flex; min-height: 2.75rem; align-items: center; gap: 0.75rem; margin-top: 0.5rem; color: var(--acc-ink); font-weight: 600; overflow-wrap: anywhere; }
+.site-reach svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.site-other { margin-top: 0.75rem; }
+.site-other li { border-top: 1px solid var(--line); padding-block: 0.875rem; }
+.site-other li:first-child { border-top: 0; }
+.site-steps { counter-reset: step; margin-top: 1.25rem; }
+.site-steps li { position: relative; min-height: 2.25rem; padding: 0.3125rem 0 1.5rem 3.5rem; counter-increment: step; overflow-wrap: anywhere; }
+.site-steps li::before { position: absolute; top: 0; left: 0; display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border: 1px solid var(--acc-line); border-radius: 99rem; background: var(--sheet); color: var(--acc-ink); font-weight: 600; font-variant-numeric: tabular-nums; content: counter(step); }
+.site-steps li:not(:last-child)::after { position: absolute; top: 2.5rem; bottom: 0.25rem; left: 1.125rem; width: 1px; background: var(--acc-line); content: ''; }
+.site-steps li:last-child { padding-bottom: 0; }
+.site-course { display: grid; min-width: 0; gap: clamp(2.5rem, 5vw, 3.5rem); }
+.site-earn { margin-top: 1.25rem; border-block: 1px solid var(--line); }
+.site-earn > div { display: grid; align-items: center; gap: 0.5rem 1.5rem; padding-block: 1rem; }
+.site-earn > div + div { border-top: 1px solid var(--line); }
+.site-earn dt { display: flex; align-items: center; gap: 1rem; font-weight: 600; }
+.site-earn dd { color: var(--muted); }
+
+/* Verification. The result comes first and keeps its own colour, icon and words whatever accent is chosen. */
+.site-width.site-lookup { display: grid; max-width: 54rem; gap: 2rem; }
+.site-lookup .site-verify { max-width: none; margin-top: 0; }
+.site-outcome { overflow: hidden; border-width: 2px; border-style: solid; border-radius: 1.5rem; background: var(--surface); box-shadow: var(--lift); }
+.site-outcome-head { display: flex; align-items: flex-start; gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); }
+.site-outcome-head > svg { width: 3rem; height: 3rem; flex-shrink: 0; stroke-width: 1.6; }
+.site-outcome h2 { font-family: var(--site-serif); font-size: clamp(1.5rem, 3.4vw, 2.125rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.site-outcome-body { padding: clamp(1.25rem, 3vw, 2rem); font-size: 1.0625rem; }
+.site-meaning { margin-top: 1rem; }
+.site-meaning ul { display: grid; gap: 1.75rem 2.25rem; margin-top: 1.25rem; }
+.site-meaning li { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0.25rem 1rem; }
+.site-meaning li > span { display: grid; width: 2.75rem; height: 2.75rem; grid-row: 1 / 3; place-items: center; border-radius: 99rem; }
+.site-meaning li svg { width: 1.375rem; height: 1.375rem; }
+.site-meaning h3 { font-weight: 600; } .site-meaning p { color: var(--muted); }
+
+/* Sign-in family */
+.site-split { display: grid; min-height: 100dvh; }
+.site-split-form { display: flex; min-width: 0; flex-direction: column; padding: 0 1.25rem; }
+.site-split-form > header { display: flex; min-height: var(--header-h); align-items: center; justify-content: space-between; gap: 1rem; }
+.site-split-form > main { display: flex; flex: 1; align-items: center; justify-content: center; padding-block: 2rem 3rem; }
+.site-split-form > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; border-top: 1px solid var(--line); padding-block: 0.75rem; color: var(--muted); font-size: 0.875rem; }
+.site-split-form > footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.site-split-form > footer a, .site-split-form > footer p { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.site-split-form > footer a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.site-auth-form { width: 100%; max-width: 27rem; }
+.site-auth-form h1 { margin-top: 0.75rem; font-size: clamp(2.25rem, 4vw, 3rem); }
+.site-auth-more { margin-top: 1.75rem; border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--muted); }
+.site-sent { border-radius: 1rem; background: var(--good-soft); color: var(--good); padding: 1.25rem; }
+.site-split-picture { display: none; }
+
+@media (min-width: 700px) {
+  .site-meaning ul { grid-template-columns: repeat(3, 1fr); }
+  .site-meaning li { grid-template-columns: 1fr; align-content: start; } .site-meaning li > span { grid-row: auto; margin-bottom: 0.5rem; }
+  .site-earn > div { grid-template-columns: 13rem 1fr; }
+}
+@media (min-width: 1024px) {
+  .site-beside { grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); }
+  .site-beside:has(> .site-course) { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); }
+  .site-aside { padding-top: 1rem; }
+  .site-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  .site-split-form { padding-inline: clamp(2rem, 3vw, 3rem); }
+  .site-split-picture { position: sticky; top: 0; display: flex; height: 100dvh; min-height: 38rem; flex-direction: column; align-items: center; justify-content: center; gap: 1.75rem; overflow: hidden; padding: 2rem 2rem 2rem 7rem; background: linear-gradient(165deg, var(--sky), var(--sheet-1)); }
+  .site-split-edge { position: absolute; top: 0; left: -1px; width: 6rem; height: 100%; }
+  .site-split-edge path { vector-effect: non-scaling-stroke; stroke: var(--lit); stroke-width: 1.5; }
+  .site-split-sheet { fill: color-mix(in srgb, var(--acc) 9%, var(--surface)); filter: drop-shadow(4px 0 8px rgb(var(--shade) / 0.16)); }
+  .site-split-page { fill: var(--bg); filter: drop-shadow(4px 0 8px rgb(var(--shade) / 0.14)); }
+  .site-arch { height: clamp(20rem, calc(100dvh - 17rem), 44rem); max-width: 100%; flex-shrink: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 0.75rem solid var(--sheet); border-radius: 50rem 50rem 1.5rem 1.5rem; background: color-mix(in srgb, var(--acc) 24%, var(--surface)); box-shadow: 0 30px 60px -26px rgb(var(--shade) / 0.6), 0 0 0 1px var(--acc-line); }
+  .site-arch img { width: 100%; height: 100%; object-fit: cover; }
+  .site-split-note { width: 100%; max-width: 40rem; }
+  .site-split-note p { font-size: 1.625rem; text-align: center; }
+  .site-split-note ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1rem; font-size: 0.9375rem; line-height: 1.4; }
+  .site-split-note li { display: flex; gap: 0.625rem; } .site-split-note svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; color: var(--acc-ink); }
+}
+@media (min-width: 1024px) and (min-height: 760px) { .site-stay { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
+@media (max-width: 699px) {
+  .site-banner-text, .site-banner[data-slim] .site-banner-text { min-height: 0; max-width: none; padding-block: 1.25rem 1rem; }
+  .site-banner .site-scene, .site-banner[data-slim] .site-scene { position: static; width: 100%; height: 11.5rem; object-position: 78% 60%; -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.3) 12%, #000 34%); mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.3) 12%, #000 34%); }
+  .site-banner { display: flex; flex-direction: column-reverse; }
+  .site-banner-edge { height: 2rem; }
+  .site-banner[data-slim] picture, .site-banner[data-slim] .site-banner-edge { display: none; }
+  .site-banner[data-slim] { background: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-banner .site-scene, .site-arch { animation: site-picture-in 0.7s ease-out backwards; }
+}
+@keyframes site-picture-in { from { opacity: 0; transform: translateY(0.75rem); } }
+/* The button is the last thing in the row here, so its tooltip opens to the left instead of past the edge. */
+.site-split-form [data-tip]::after { right: 0; left: auto; transform: translateY(-4px); }
+.site-split-form [data-tip]:is(:hover, :focus-visible)::after { transform: none; }

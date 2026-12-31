@@ -9,6 +9,7 @@ function normalize(err) {
   if (err instanceof multer.MulterError) return new AppError(413, err.code === 'LIMIT_FILE_SIZE' ? 'The file is too large' : 'The upload is not valid', { code: err.code });
   if (err.name === 'ValidationError') return new AppError(422, Object.values(err.errors)[0]?.message ?? 'Invalid data', { code: 'VALIDATION' });
   if (err.name === 'CastError') return new AppError(400, 'Invalid identifier', { code: 'BAD_ID' });
+  if (err.name === 'VersionError') return new AppError(409, 'This was changed at the same moment. Try again.', { code: 'BUSY' });
   if (isDuplicateKey(err)) return new AppError(409, `This ${Object.keys(err.keyPattern ?? { record: 1 })[0]} is already in use`, { code: 'DUPLICATE' });
   if (err.type === 'entity.parse.failed') return new AppError(400, 'The request body is not valid JSON');
   if (err.type === 'entity.too.large') return new AppError(413, 'The request is too large');

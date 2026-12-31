@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { LONGEST_VIDEO, MAX_REPORT_RANGES } from '../services/lessonRules.js';
 import { CERTIFICATE_TYPES, ENQUIRY_TYPES, LEAD_PRIORITIES, LEAD_STATUSES, PARTNER_STATUSES, PAYMENT_STATUSES, PERMISSIONS, PRICING_KINDS } from '../utils/constants.js';
 import * as c from './common.js';
+import { COUNTRIES, DOCUMENT_KEYS } from '../services/partnerDocuments.js';
 
 const type = z.enum(CERTIFICATE_TYPES);
 const percent = z.coerce.number().min(0).max(100);
@@ -15,24 +17,30 @@ export const auth = {
   change: { body: z.object({ currentPassword: z.string().min(1, 'Current password is required').max(200), password: c.password }) },
 };
 
+const country = z.string({ error: 'Choose a country' }).refine((v) => COUNTRIES.some((x) => x.code === v), 'Choose a country from the list');
 const partnerFields = {
   organizationName: c.text(160, 'Organization name'), contactPerson: c.text(120, 'Contact person'), phone: c.phone,
   address: c.text(400, 'Address'), organizationType: c.text(80, 'Organization type'), gstNumber: gst,
 };
 export const partner = {
-  register: { body: z.object({ ...partnerFields, email: c.email, password: c.password }) },
+  register: { body: z.object({ ...partnerFields, country, email: c.email, password: c.password }) },
+  document: { params: z.object({ id: c.id, key: z.enum(DOCUMENT_KEYS) }) },
   profile: { body: z.object(partnerFields).omit({ organizationName: true }).partial() },
-  adminUpdate: { ...c.idParam, body: z.object(partnerFields).partial() },
+  adminUpdate: { ...c.idParam, body: z.object({ ...partnerFields, country }).partial() },
   status: { ...c.idParam, body: z.object({ status: z.enum(['active', 'rejected', 'inactive']), reason: c.optText(500) }) },
   list: { query: c.listQuery({ status: z.enum(PARTNER_STATUSES).optional() }) },
 };
+const lesson = { params: z.object({ enrollmentId: c.id, materialId: c.id }) };
 export const student = {
   create: { body: z.object({ name: c.text(120, 'Name'), email: c.email, phone: c.optPhone, address: c.optText(400) }) },
   update: { ...c.idParam, body: z.object({ name: c.text(120, 'Name'), phone: c.optPhone, address: c.optText(400), isActive: z.boolean() }).partial() },
   profile: { body: z.object({ phone: c.optPhone, address: c.optText(400) }) },
   list: { query: c.listQuery({ status: z.enum(['active', 'inactive']).optional(), course: c.id.optional(), partner: c.id.optional(), source: z.enum(['admin', 'partner', 'self']).optional() }) },
   assign: { ...c.idParam, body: z.object({ courseId: c.id, certificateTypes: z.array(type).max(3).default([]) }) },
-  material: { params: z.object({ enrollmentId: c.id, materialId: c.id }), body: z.object({ done: z.boolean() }) },
+  lesson,
+  material: { ...lesson, body: z.object({ done: z.boolean() }) },
+  watch: { ...lesson, body: z.object({ ranges: z.array(z.tuple([z.number(), z.number()])).max(MAX_REPORT_RANGES), durationSeconds: z.number().nullish() }) },
+  quiz: { ...lesson, body: z.object({ answers: z.array(z.object({ question: c.id, option: z.number().int().min(0).max(5) })).min(1).max(5) }) },
 };
 export const enrollment = {
   list: { query: c.listQuery({ course: c.id.optional(), student: c.id.optional(), partner: c.id.optional(), status: z.enum(['pending_payment', 'active', 'completed', 'cancelled']).optional() }) },
@@ -43,14 +51,23 @@ export const enrollment = {
   },
 };
 
+const distinct = (list) => new Set(list).size === list.length;
+const uniqueIds = (list) => distinct(list.filter((x) => x._id).map((x) => x._id.toLowerCase()));
+const quizQuestion = z.object({
+  _id: c.id.optional(), text: c.text(500, 'Question'), options: z.array(c.text(300, 'Option')).min(2, 'Add at least 2 options').max(6, 'Use at most 6 options'), correctIndex: z.number().int().min(0),
+}).refine((q) => q.correctIndex < q.options.length, { message: 'Choose the correct option', path: ['correctIndex'] })
+  .refine((q) => distinct(q.options), { message: 'Every option must be different', path: ['options'] });
+const lessonFields = { _id: c.id.optional(), title: c.text(200, 'Title'), quiz: z.array(quizQuestion).max(5, 'Use at most 5 questions').refine(uniqueIds, 'Two questions have the same identifier').optional() };
 const material = z.discriminatedUnion('type', [
-  z.object({ _id: c.id.optional(), title: c.text(200, 'Title'), type: z.enum(['link', 'video']), url: c.httpUrl }),
-  z.object({ _id: c.id.optional(), title: c.text(200, 'Title'), type: z.literal('text'), body: c.text(20000, 'Text') }),
+  z.object({ ...lessonFields, type: z.literal('link'), url: c.httpUrl }),
+  z.object({ ...lessonFields, type: z.literal('video'), url: c.httpUrl, durationSeconds: z.number().min(5).max(LONGEST_VIDEO).transform(Math.floor).nullish().transform((v) => v ?? undefined) }),
+  z.object({ ...lessonFields, type: z.literal('text'), body: c.text(20000, 'Text') }),
 ]);
 const courseBody = z.object({
   title: c.text(200, 'Title'), code: c.text(30, 'Code').regex(/^[\w-]+$/, 'Use letters, numbers and dashes only'),
   summary: c.optText(300), description: c.optText(10000), level: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
-  durationHours: z.coerce.number().min(0).max(10000).optional(), materials: z.array(material).max(300).optional(), certificateTypes: z.array(type).max(3),
+  durationHours: z.coerce.number().min(0).max(10000).optional(), materials: z.array(material).max(300).refine(uniqueIds, 'Two lessons have the same identifier').optional(),
+  learning: z.object({ trackVideos: z.boolean(), inOrder: z.boolean(), readingTime: z.boolean() }).optional(), certificateTypes: z.array(type).max(3),
   eligibility: z.object({
     attendance: z.object({ totalSessions: z.coerce.number().int().min(0).max(1000), thresholdPercent: percent }),
     completion: z.object({ requiredProgressPercent: percent, minAttendancePercent: percent }),
@@ -142,6 +159,7 @@ export const admin = {
       logoScale: z.number().int().min(50).max(150), certificateLogoScale: z.number().int().min(50).max(140),
     }).partial(),
   },
+  legal: { params: z.object({ key: z.enum(['privacy', 'terms', 'refunds']) }), body: z.object({ text: c.text(40_000, 'The text'), published: z.boolean() }) },
   staffCreate: { body: z.object({ name: c.text(120, 'Name'), email: c.email, permissions }) },
   staffUpdate: { ...c.idParam, body: z.object({ name: c.text(120, 'Name'), permissions, isActive: z.boolean() }).partial() },
   report: { query: z.object({ ...c.range, format: z.enum(['json', 'xlsx', 'csv']).default('json') }) },

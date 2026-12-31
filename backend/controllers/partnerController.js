@@ -9,6 +9,7 @@ import { validate } from '../middleware/validationMiddleware.js';
 import * as accounts from '../services/accountService.js';
 import { buildSheet, buildTemplate, XLSX_TYPE } from '../services/excelService.js';
 import * as imports from '../services/importService.js';
+import * as papers from '../services/partnerDocuments.js';
 import { OPEN_STATUSES } from '../services/paymentService.js';
 import { syncSearch } from '../services/search/index.js';
 import { queryAll, querySource } from '../services/tables/index.js';
@@ -18,7 +19,9 @@ import { created, ok, paged, sendFile } from '../utils/http.js';
 import { tableQuery } from '../utils/query.js';
 import { admin as v } from '../validators/index.js';
 
-export const register = async (req, res) => { await accounts.registerPartner(req.valid.body); created(res, null, 'Application received. We will email you after review.'); };
+export const register = async (req, res) => { await accounts.registerPartner(req.valid.body, req.documents); created(res, null, 'Application received. We will email you after review.'); };
+
+export const documentRules = (_req, res) => ok(res, papers.documentRules());
 
 // ---- partner portal: every query is scoped to req.partner ----
 async function summary(partner) {
@@ -72,7 +75,7 @@ export const detail = async (req, res) => {
     Enrollment.find({ partner: partner._id }).populate('student', 'name email').populate('course', 'title').sort({ createdAt: -1 }).limit(20).lean(),
     Certificate.find({ partner: partner._id }).select('certificateId studentName courseName type status issueDate').sort({ issueDate: -1 }).limit(20).lean(),
   ]);
-  ok(res, { partner, ...info, activity, enrollments, certificates });
+  ok(res, { partner: { ...partner, countryName: papers.countryName(partner.country) }, documentRules: papers.documentsFor(partner.country), ...info, activity, enrollments, certificates });
 };
 export const update = async (req, res) => {
   const before = await Partner.findById(req.valid.params.id).lean();
@@ -81,5 +84,24 @@ export const update = async (req, res) => {
   await audit(reqCtx(req), 'partner.updated', 'Partner', before._id, { summary: partner.organizationName, before, after: partner.toObject() });
   await syncSearch('partners', partner._id);
   ok(res, partner, 'Partner saved');
+};
+const withKeys = async (id) => {
+  const partner = await Partner.findById(id).select('+documents.storageKey');
+  if (!partner) throw notFound('Partner');
+  return partner;
+};
+export const downloadDocument = async (req, res) => {
+  const { id, key } = req.valid.params;
+  const partner = await withKeys(id);
+  const file = await papers.openDocument(partner, key);
+  await audit(reqCtx(req), 'partner.document_opened', 'Partner', id, { summary: `${partner.organizationName}: ${key}` });
+  await sendFile(res, file);
+};
+export const replaceDocument = async (req, res) => {
+  const { id, key } = req.valid.params;
+  const partner = await withKeys(id);
+  await papers.replaceDocument(partner, key, req.file);
+  await audit(reqCtx(req), 'partner.document_saved', 'Partner', id, { summary: `${partner.organizationName}: ${key}` });
+  created(res, null, 'Document saved');
 };
 export const setStatus = async (req, res) => ok(res, await accounts.setPartnerStatus(req.valid.params.id, req.valid.body, reqCtx(req)), 'Partner updated');

@@ -5,7 +5,7 @@ import { Button, IconButton } from '@/components/ui';
 import { useDialog } from '@/lib/hooks';
 import { countConditions, hasProblem, isDate, isGroup, isNumeric, isUnused, MAX_CONDITIONS, MAX_DEPTH, needsValue, newCondition, newGroup, OPS, problemOf, toQuery, withIds } from './filters';
 
-const box = 'h-[var(--control-h,2.75rem)] w-full min-w-0 rounded-md border border-field bg-surface px-3 text-base';
+const box = 'ui-input h-[var(--control-h,2.75rem)] w-full min-w-0 rounded-md border border-field bg-surface px-3 text-base';
 const Select = ({ label, options, ...rest }) => <select aria-label={label} className={box} {...rest}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
 
 function Choices({ column, value, onChange }) {
@@ -55,7 +55,7 @@ function Condition({ condition: c, column, columns, onChange, onRemove, showErro
     </div>
   );
 }
-const Match = ({ value, onChange, label }) => <span className="inline-flex items-center gap-2"><select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-9 rounded-md border border-field bg-surface px-2 font-semibold"><option value="all">all</option><option value="any">any</option></select></span>;
+const Match = ({ value, onChange, label }) => <span className="inline-flex items-center gap-2"><select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="ui-input h-9 rounded-md border border-field bg-surface px-2 font-semibold"><option value="all">all</option><option value="any">any</option></select></span>;
 
 function Group({ group, columns, depth, onChange, onRemove, showErrors, full }) {
   const put = (id, next) => onChange({ ...group, conditions: next ? group.conditions.map((c) => (c.id === id ? next : c)) : group.conditions.filter((c) => c.id !== id) });
@@ -96,9 +96,9 @@ export default function FiltersDrawer({ name, columns, filter, quickFilters, qui
   const groups = draft.conditions.filter(isGroup);
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md border-l border-line bg-surface p-0 text-text shadow-xl">
+      className="ui-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md border-l border-line bg-surface p-0 text-text shadow-xl">
       <form noValidate onSubmit={apply} className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5"><h2 id={id} className="flex items-center gap-2 text-lg font-semibold"><ListFilter className="size-5" aria-hidden />Filter {name.toLowerCase()}</h2><IconButton label="Close" icon={X} onClick={onClose} /></header>
+        <header className="flex items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5"><h2 id={id} className="ui-dialog-title flex items-center gap-2 text-lg font-semibold"><ListFilter className="size-5" aria-hidden />Filter {name.toLowerCase()}</h2><IconButton label="Close" icon={X} onClick={onClose} /></header>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4" tabIndex={-1}>
           <p className="mb-2">Show rows that match <Match label="Rows must match" value={draft.match} onChange={(match) => setDraft({ ...draft, match })} /> of these</p>
           {quickFilters.map((f) => (

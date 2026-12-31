@@ -4,6 +4,7 @@ import * as certs from '../controllers/certificateController.js';
 import * as courses from '../controllers/courseController.js';
 import * as leads from '../controllers/leadController.js';
 import * as pricing from '../controllers/pricingController.js';
+import { legal } from '../controllers/siteController.js';
 import { loadProfile, optionalAuth } from '../middleware/authMiddleware.js';
 import { formLimiter } from '../middleware/rateLimitMiddleware.js';
 import { validate } from '../middleware/validationMiddleware.js';
@@ -11,6 +12,7 @@ import { lead } from '../validators/index.js';
 
 const r = Router();
 r.get('/settings', admin.publicSettings);
+r.get('/legal/:key', legal);
 r.get('/logo', certs.logo);
 r.get('/favicon', certs.favicon);
 r.get('/courses', courses.publicList);

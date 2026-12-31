@@ -30,7 +30,7 @@ export default function ExportToast({ result, onDismiss }) {
   }[status];
   const Icon = { running: LoaderCircle, ready: CircleCheck }[status] ?? CircleAlert;
   return (
-    <div ref={box} popover="manual" role="status" className="fixed inset-auto right-4 bottom-4 m-0 w-[min(24rem,calc(100vw-2rem))] rounded-[10px] border border-line bg-surface p-4 text-text shadow-2xl">
+    <div ref={box} popover="manual" role="status" className="ui-toast fixed inset-auto right-4 bottom-4 m-0 w-[min(24rem,calc(100vw-2rem))] rounded-[10px] border border-line bg-surface p-4 text-text shadow-2xl">
       {result && (
         <div className="flex items-start gap-3">
           <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${{ running: 'animate-spin text-primary', ready: 'text-good' }[status] ?? 'text-bad'}`} />

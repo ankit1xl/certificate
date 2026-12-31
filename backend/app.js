@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import mongoose from 'mongoose';
 import env from './config/env.js';
 import { cron } from './controllers/cronController.js';
+import { robots, sitemap } from './controllers/siteController.js';
 import { webhook } from './controllers/paymentController.js';
 import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 import { apiLimiter } from './middleware/rateLimitMiddleware.js';
@@ -28,7 +29,7 @@ app.set('trust proxy', env.TRUST_PROXY);
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
-      'script-src': ["'self'", 'https://checkout.razorpay.com'], 'frame-src': ["'self'", 'blob:', 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
+      'script-src': ["'self'", 'https://checkout.razorpay.com'], 'frame-src': ["'self'", 'blob:', 'https://api.razorpay.com', 'https://checkout.razorpay.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://player.vimeo.com'],
       'connect-src': ["'self'", 'https://*.razorpay.com'], 'img-src': ["'self'", 'data:', 'blob:', 'https://*.razorpay.com'],
       'upgrade-insecure-requests': env.APP_URL.startsWith('https') ? [] : null,
     },
@@ -60,7 +61,10 @@ app.use('/api', publicRoutes);
 app.use('/api', headerRoutes);
 app.use('/api', notFoundHandler);
 
-// On Vercel the static files are served without the app, which then only answers /api and /verify.
+app.get('/robots.txt', robots);
+app.get('/sitemap.xml', sitemap);
+
+// On Vercel the static files are served without the app, which then only answers /api, /verify, /robots.txt and /sitemap.xml.
 const hasSite = fs.existsSync(env.frontendDist);
 if (hasSite) app.use(express.static(env.frontendDist, { index: false, maxAge: '1h' }));
 if (hasSite || env.onVercel) app.get('/{*path}', servePage);

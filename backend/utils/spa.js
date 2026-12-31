@@ -31,6 +31,8 @@ async function readPage() {
 /** Serves the React page. Verification links also get preview tags, because LinkedIn does not run JavaScript. */
 export async function servePage(req, res) {
   let html = await readPage();
+  // Verification pages show a name, so search engines leave them out.
+  if (/^\/(verify|r)\/./.test(req.path)) res.set('X-Robots-Tag', 'noindex');
   const id = /^\/verify\/([\w-]{1,40})\/?$/.exec(req.path)?.[1]?.toUpperCase();
   // Without the database the page still opens and explains the problem itself.
   const cert = id && mongoose.connection.readyState === 1 && await Certificate.findOne({ certificateId: id, status: 'valid' }).select('courseName type organizationName certificateId').lean()

@@ -1,5 +1,5 @@
 // featureos:table-standard-format1@1.8.2
-import { LogOut } from 'lucide-react';
+import { KeyRound, LogOut } from 'lucide-react';
 import { useRef } from 'react';
 import { z } from 'zod';
 import DataTable from '@/components/table/DataTable';
@@ -21,7 +21,7 @@ export default function SecurityCard() {
   const { register, submit, reset, formState: { errors, isSubmitting } } = useZodForm(schema, empty);
   return (
     <div className="space-y-6">
-      <Card title="Change password">
+      <Card icon={KeyRound} title="Change password">
         <form noValidate className="max-w-md space-y-4" onSubmit={submit(async (v) => { const r = await api.post('/auth/change-password', { currentPassword: v.currentPassword, password: v.password }); toast.success(r.message); reset(empty); devices.current?.reload(); })}>
           <Field label="Current password" type="password" autoComplete="current-password" error={errors.currentPassword} {...register('currentPassword')} />
           <Field label="New password" type="password" autoComplete="new-password" hint="At least 10 characters with a letter and a number" error={errors.password} {...register('password')} />

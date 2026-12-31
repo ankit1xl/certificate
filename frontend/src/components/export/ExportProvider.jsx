@@ -43,7 +43,7 @@ export function ExportProvider({ children }) {
     <Context.Provider value={value}>
       {children}
       <dialog id="export-dialog" ref={dialog} aria-labelledby="export-dialog-h" onClose={close}
-        className="m-auto h-dvh max-h-none w-screen max-w-none overflow-hidden bg-surface p-0 text-text min-[601px]:h-auto min-[601px]:max-h-[min(94dvh,950px)] min-[601px]:w-[min(940px,calc(100vw-2rem))] min-[601px]:rounded-[14px] min-[601px]:border min-[601px]:border-line min-[601px]:shadow-2xl">
+        className="ui-dialog m-auto h-dvh max-h-none w-screen max-w-none overflow-hidden bg-surface p-0 text-text min-[601px]:h-auto min-[601px]:max-h-[min(94dvh,950px)] min-[601px]:w-[min(940px,calc(100vw-2rem))] min-[601px]:rounded-[14px] min-[601px]:border min-[601px]:border-line min-[601px]:shadow-2xl">
         {request && Content && <Content key={request.id} dialog={dialog} request={request} onDone={finish} />}
       </dialog>
       <ExportToast result={result} onDismiss={() => setResult(null)} />

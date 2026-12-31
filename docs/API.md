@@ -28,11 +28,14 @@ Lists accept `page`, `limit` (max 100), `search`, `from` and `to` (YYYY-MM-DD) p
 |---|---|---|
 | GET | /health | Database status |
 | GET | /cron | Runs every background job that is due. Needs `Authorization: Bearer <CRON_SECRET>`: 401 when wrong, 503 when no secret is set. 200 lists each job with `done`, `failed` or `already running`; 500 when any job failed; 202 after 20 seconds, when the work continues |
-| GET | /settings, /logo, /favicon | Organization details. Add `?v=` with `logoVersion` or `faviconVersion` so browsers can keep the picture |
+| GET | /settings, /logo, /favicon | Organization details, with `maxUploadMb` and `maxImportRows` for uploads. `legal` lists the addresses of the legal pages that are switched on. Add `?v=` with `logoVersion` or `faviconVersion` so browsers can keep the picture |
+| GET | /legal/:key | `text, updatedAt` of privacy, terms or refunds. 404 while the page is switched off |
 | GET | /courses, /courses/:slug | Published courses, without the material's content |
 | GET | /pricing | Live prices. A signed-in partner also sees their own |
 | POST | /leads | Every website form. `name, email, phone?, organization?, source, enquiryType, course?, message?` |
 | GET | /certificates/verify/:certificateId | `status`: valid, revoked or invalid. `?via=manual` when typed in |
+
+Outside `/api`: `/sitemap.xml` (public pages, published courses, legal pages that are on) and `/robots.txt`, both with the host from `APP_URL`.
 
 ## Authentication
 | Method | Path | Body |
@@ -52,16 +55,52 @@ Lists accept `page`, `limit` (max 100), `search`, `from` and `to` (YYYY-MM-DD) p
 |---|---|---|
 | GET | /students/dashboard, /profile, /courses, /courses/:id, /exams, /results, /certificates | All under `/students` |
 | PUT | /students/profile | `phone, address` |
-| PUT | /students/courses/:enrollmentId/materials/:materialId | `done` |
+| PUT | /students/courses/:enrollmentId/materials/:materialId | `done`. See Lessons |
+| POST | /students/courses/:enrollmentId/materials/:materialId/open | Starts the reading and watching clock, once |
+| POST | /students/courses/:enrollmentId/materials/:materialId/watch | `ranges: [[from, to]], durationSeconds?` in seconds, at most 60 ranges |
+| POST | /students/courses/:enrollmentId/materials/:materialId/quiz | `answers: [{ question, option }]`, one for each question; `option` counts from 0 |
 | POST | /students/exams/:id/start | Starts or resumes an attempt |
 | GET | /students/attempts/:id | Never includes correct answers |
 | PUT | /students/attempts/:id/answer | `questionId, selectedIndex` |
 | POST | /students/attempts/:id/submit | Returns the result |
 
+### Lessons
+`GET /students/courses/:id` returns `{ enrollment, goals }`. Each entry of `enrollment.course.materials` is `{ _id, title, type, url?, body?, embed?, state }`. `embed` is `{ provider: youtube or vimeo, id, hash }` for a video the site can play. While a lesson is locked, `url`, `body` and `embed` are left out and `quiz.questions` is empty. The right quiz answers are never included.
+
+| `state` | Meaning |
+|---|---|
+| done, locked | Finished; waiting for an earlier lesson |
+| manual | Finished with "Mark as done", now or once `open` is empty. Otherwise it finishes by itself |
+| canUndo | May be un-ticked now |
+| video | null or `{ watchedPercent, neededPercent, ranges, durationSeconds }`. `durationSeconds` is null until known |
+| reading | null or `{ requiredSeconds, openedAt, remainingSeconds }` |
+| quiz | null or `{ passed, retryInSeconds, questions: [{ _id, text, options }] }` |
+| open | Plain sentences: what is still missing |
+
+The PUT and the three POST routes return `{ state, progressPercent, status, nextUnlocked }`. `nextUnlocked` is the ID of the following lesson when this one is done and that one is not locked, otherwise null. PUT adds the enrollment; quiz adds `passed, correct, total, retryInSeconds`.
+
+- **Order** (`learning.inOrder`): a lesson is locked while an earlier one is unfinished. Finished lessons are never locked or undone.
+- **Video** (`learning.trackVideos`, YouTube and Vimeo): 90% of the length must be played. A report is credited with at most twice the seconds since the last credited one plus 5; the rest is ignored, so send again what is missing from `state.video.ranges`. The length saved by staff counts; without one, the longest length the student's player reported.
+- **Text** (`learning.readingTime`, no quiz): 200 words a minute, 15 seconds to 10 minutes, from the first `open`.
+- **Quiz**: every answer must be right. After a miss the next try is possible after 60 seconds.
+
+| Error | When |
+|---|---|
+| 404 | Not your enrollment, or no such lesson or quiz |
+| 409 LESSON_LOCKED, LESSON_NOT_READY | `details` is `state.open` |
+| 409 LESSON_FINAL | Un-ticking where something had to be proven or the course has an order |
+| 409 QUIZ_WAIT | `details.retryInSeconds` |
+| 409 BUSY | Many simultaneous requests for one lesson. Send it again |
+| 422 VALIDATION | A question left out or answered twice, or too many ranges |
+| 422 VIDEO_LENGTH | Staff saving a course with `learning.trackVideos` on (POST or PUT /admin/courses): a YouTube or Vimeo lesson has no `durationSeconds`. The message names the lessons |
+
+Watch reports are limited to 600 per 15 minutes for each student and do not count towards the general limit.
+
 ## Partner (role: partner, approved)
 | Method | Path | Notes |
 |---|---|---|
-| POST | /partners/register | Public. `organizationName, contactPerson, email, phone, address, organizationType, gstNumber?, password` |
+| GET | /partners/document-rules | Public. Countries, the papers each one needs and `maxMb` for all files together |
+| POST | /partners/register | Public. Multipart. `organizationName, contactPerson, email, phone, address, organizationType, country` (two letters)`, gstNumber?` (India)`, password` and the files `registration`, `tax`, `other` (PDF, PNG or JPEG). Which files are needed depends on the country: `DOCUMENT_MISSING` names them |
 | GET | /partners/dashboard, /profile, /courses, /students, /uploads, /payments, /certificates | All under `/partners` |
 | PUT | /partners/profile | |
 | GET | /partners/upload-template | Excel template |
@@ -93,14 +132,14 @@ All under `/admin`. Reading needs `<module>.view`, changing needs `<module>.mana
 |---|---|
 | reports | GET /dashboard, GET /reports/:key (`format`: json, xlsx, csv). Keys: certificates-by-type, certificates-by-course, enrollments, partners, revenue, payments, leads, growth |
 | students | GET, POST /students. GET, PUT, DELETE /students/:id. POST /students/:id/enrollments (`courseId, certificateTypes`). GET /enrollments. PUT /enrollments/:id (`sessionsAttended`, `markComplete` or `cancel`) |
-| partners | GET /partners. GET, PUT /partners/:id. POST /partners/:id/status (`status, reason?`) |
-| courses | GET, POST /courses. GET, PUT, DELETE (archive) /courses/:id. POST /courses/:id/restore |
+| partners | GET /partners. GET, PUT /partners/:id. POST /partners/:id/status (`status, reason?`). GET, POST /partners/:id/documents/:key (`registration`, `tax` or `other`; needs partners.manage; POST is multipart `file`; every download is logged) |
+| courses | GET, POST /courses. GET, PUT, DELETE (archive) /courses/:id. POST /courses/:id/restore. `learning: { trackVideos, inOrder, readingTime }`, all three together, off by default. `materials[]`: `_id?, title, type` (link, video, text), `url` or `body`, `durationSeconds?` (video, from 5), `quiz?: [{ _id?, text, options, correctIndex }]` (up to 5 questions, 2 to 6 different options). `materials` replaces the whole list: send each `_id` back, or students lose what they finished |
 | exams | GET, POST /exams. GET /exams/results. GET, PUT, DELETE /exams/:id. POST /exams/:id/questions. PUT, DELETE /questions/:id |
 | certificates | GET /certificates, /certificates/export, /certificates/verifications, /certificate-templates. PUT /certificate-templates/:type. POST /certificate-templates/:type/preview, /certificate-templates/:type/signature |
 | pricing | GET, POST /pricing. PUT, DELETE /pricing/:id. GET /pricing/:id/history |
 | payments | GET /payments, /payments/:id. POST /payments/:id/offline (`reference`), /payments/:id/refund (`amount, reason`), /payments/:id/cancel |
 | leads | GET /leads, /leads/analytics, /leads/assignees, /leads/export. GET, PUT, DELETE /leads/:id |
-| settings | GET, PUT /settings. POST /settings/logo, /settings/favicon (PNG, JPEG or ICO, 1 MB). Sizes in percent: `logoScale` 50 to 150 for the website, `certificateLogoScale` 50 to 140. GET /audit-logs |
+| settings | GET, PUT /settings. PUT /settings/legal/:key (`text, published`): 422 OPEN_PLACES when it should be shown but still has places in [square brackets]. POST /settings/logo, /settings/favicon (PNG, JPEG or ICO, 1 MB). Sizes in percent: `logoScale` 50 to 150 for the website, `certificateLogoScale` 50 to 140. GET /audit-logs |
 | super admin only | GET, POST /staff. PUT /staff/:id |
 | detail lists | GET /uploads, /exams/:id/questions, /payments/:id/refunds |
 

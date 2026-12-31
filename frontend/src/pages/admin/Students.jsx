@@ -38,7 +38,7 @@ export default function Students() {
   useTitle('Students');
   const change = (isActive) => async (s) => { if ((await run(() => setActive(isActive)(s), { success: `${s.name} ${isActive ? 'activated' : 'deactivated'}` })).ok) table.current.reload(); };
   return (
-    <><PageHeader title="Students">{manage && <Button icon={Plus} onClick={() => setAdding(true)}>Add student</Button>}</PageHeader>
+    <><PageHeader title="Students" text="Student accounts, with their courses and certificates.">{manage && <Button icon={Plus} onClick={() => setAdding(true)}>Add student</Button>}</PageHeader>
       <DataTable ref={table} source="admin-students" name="Students" url="/admin/students" empty={{ title: 'No students yet', text: 'Add one here, or let partners upload them.' }}
         quickFilters={[
           { name: 'course', label: 'Enrolled in', options: (courses.data ?? []).map((c) => ({ value: c._id, label: c.title })) }, { name: 'partner', label: 'Added by partner', options: (partners.data ?? []).map((p) => ({ value: p._id, label: p.organizationName })) },

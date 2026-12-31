@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import Course from '../models/Course.js';
 import Enrollment from '../models/Enrollment.js';
+import LessonProgress from '../models/LessonProgress.js';
 import ExcelUpload from '../models/ExcelUpload.js';
 import Payment from '../models/Payment.js';
 import Student from '../models/Student.js';
@@ -152,7 +153,11 @@ export async function rollbackUpload(uploadId) {
   const touched = await Enrollment.distinct('student', { _id: { $in: ids } });
   await Enrollment.updateMany({ _id: { $in: ids } }, { $pull: { entitlements: { upload: uploadId, status: 'pending' } } });
   const upload = await ExcelUpload.findById(uploadId).select('partner').lean();
-  await Enrollment.deleteMany({ partner: upload.partner, status: 'pending_payment', entitlements: { $size: 0 } });
+  const unused = { partner: upload.partner, status: 'pending_payment', entitlements: { $size: 0 } };
+  const unusedIds = await Enrollment.distinct('_id', unused);
+  await Enrollment.deleteMany({ ...unused, _id: { $in: unusedIds } });
+  const kept = new Set((await Enrollment.distinct('_id', { _id: { $in: unusedIds } })).map(String));
+  await LessonProgress.deleteMany({ enrollment: { $in: unusedIds.filter((x) => !kept.has(String(x))) } });
   const created = await Student.find({ createdByUpload: uploadId }).select('user').lean();
   const inUse = new Set((await Enrollment.distinct('student', { student: { $in: created.map((s) => s._id) } })).map(String));
   const orphans = created.filter((s) => !inUse.has(String(s._id)));

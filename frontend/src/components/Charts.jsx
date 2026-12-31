@@ -1,7 +1,7 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const axis = { stroke: 'var(--muted)', tick: { fill: 'var(--muted)', fontSize: 13 }, tickLine: false, axisLine: false };
-const tip = { contentStyle: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--text)' }, labelStyle: { color: 'var(--muted)' }, itemStyle: { color: 'var(--text)' }, cursor: { fill: 'var(--sunken)', stroke: 'var(--line)' } };
+const tip = { contentStyle: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--look-tip-radius, 6px)', color: 'var(--text)' }, labelStyle: { color: 'var(--muted)' }, itemStyle: { color: 'var(--text)' }, cursor: { fill: 'var(--sunken)', stroke: 'var(--line)' } };
 
 /** One measure over time. The figures are also in the Reports tables for screen readers. */
 export function TrendChart({ data, dataKey, name, format = String, label }) {

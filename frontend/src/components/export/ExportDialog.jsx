@@ -176,7 +176,7 @@ export default function ExportDialog({ dialog, request, onDone }) {
       <form onSubmit={submit} noValidate className="flex h-full max-h-[inherit] flex-col">
         <div className="flex items-start gap-4 border-b border-line py-3 pr-3 pl-4 min-[601px]:py-4 min-[601px]:pl-[22px]">
           <div className="min-w-0 flex-1 pt-1">
-            <h2 id="export-dialog-h" className="text-lg font-semibold">Export</h2>
+            <h2 id="export-dialog-h" className="ui-dialog-title text-lg font-semibold">Export</h2>
             <p className="text-sm break-words text-muted">from <b className="font-semibold text-text">{name}</b>{sub && ` · ${sub}`}</p>
           </div>
           <IconButton label="Close" icon={X} onClick={() => dialog.current.close()} />

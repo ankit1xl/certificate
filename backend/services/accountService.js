@@ -11,6 +11,7 @@ import { createLead } from './leadService.js';
 import { b, notify, staffWith } from './notifyService.js';
 import { createRegistrationPayment } from './paymentService.js';
 import { syncSearch } from './search/index.js';
+import { withDocuments } from './partnerDocuments.js';
 
 const emailTaken = () => new AppError(409, 'This email is already in use', { code: 'EMAIL_TAKEN', details: { email: 'This email is already in use' } });
 
@@ -77,9 +78,10 @@ export async function deleteStudent(id, ctx) {
   await audit(ctx, 'student.deleted', 'Student', id, { summary: student.name });
 }
 
-export async function registerPartner({ password, email, ...data }) {
+export async function registerPartner({ password, email, ...data }, files = {}) {
+  if (data.country !== 'IN') delete data.gstNumber; // GST numbers are Indian
   const passwordHash = await User.hashPassword(password);
-  const { user, profile } = await createAccount({ name: data.contactPerson, email, role: ROLES.PARTNER, passwordHash }, (u) => Partner.create({ ...data, email, user: u._id }));
+  const { user, profile } = await withDocuments(data.country, files, (documents) => createAccount({ name: data.contactPerson, email, role: ROLES.PARTNER, passwordHash }, (u) => Partner.create({ ...data, documents, email, user: u._id })));
   await queueEmail({ user: user._id, to: email, template: 'partnerReceived', data: { name: data.contactPerson, organization: data.organizationName } });
   await syncSearch('partners', profile._id);
   const reviewers = await staffWith('partners.manage');

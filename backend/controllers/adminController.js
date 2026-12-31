@@ -5,6 +5,7 @@ import { paymentConfig } from '../config/payment.js';
 import { createStaff, updateStaff } from '../services/accountService.js';
 import { emailConfigured } from '../services/emailService.js';
 import { buildSheet, XLSX_TYPE } from '../services/excelService.js';
+import { legalForStaff, legalPaths } from '../services/legalService.js';
 import { overview, runReport } from '../services/reportService.js';
 import { queryAll, querySource } from '../services/tables/index.js';
 import { validate } from '../middleware/validationMiddleware.js';
@@ -28,12 +29,13 @@ export const report = async (req, res) => {
 // Changes with every new picture, so browsers may keep the old address for long. The storage key itself stays private.
 const version = (key) => (key ? sha256(key).slice(0, 10) : null);
 export const publicSettings = async (_req, res) => {
-  const { organizationName, supportEmail, supportPhone, allowStudentRegistration, logoKey, faviconKey, logoScale } = await Setting.current();
-  ok(res, { organizationName, supportEmail, supportPhone, allowStudentRegistration, hasLogo: Boolean(logoKey), logoVersion: version(logoKey), logoScale, faviconVersion: version(faviconKey), maxUploadMb: env.MAX_UPLOAD_MB });
+  const settings = await Setting.current();
+  const { organizationName, supportEmail, supportPhone, allowStudentRegistration, logoKey, faviconKey, logoScale } = settings;
+  ok(res, { organizationName, supportEmail, supportPhone, allowStudentRegistration, hasLogo: Boolean(logoKey), logoVersion: version(logoKey), logoScale, faviconVersion: version(faviconKey), maxUploadMb: env.MAX_UPLOAD_MB, maxImportRows: env.MAX_IMPORT_ROWS, legal: legalPaths(settings) });
 };
 export const settings = async (_req, res) => {
   const { logoKey, faviconKey, ...rest } = (await Setting.current()).toObject();
-  ok(res, { ...rest, hasLogo: Boolean(logoKey), logoVersion: version(logoKey), faviconVersion: version(faviconKey), integrations: { razorpay: paymentConfig.enabled, razorpayWebhook: Boolean(paymentConfig.webhookSecret), email: emailConfigured } });
+  ok(res, { ...rest, legal: legalForStaff(rest), hasLogo: Boolean(logoKey), logoVersion: version(logoKey), faviconVersion: version(faviconKey), integrations: { razorpay: paymentConfig.enabled, razorpayWebhook: Boolean(paymentConfig.webhookSecret), email: emailConfigured } });
 };
 export const updateSettings = async (req, res) => {
   const doc = await Setting.current();

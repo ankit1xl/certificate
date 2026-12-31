@@ -15,7 +15,7 @@ export default function Partners() {
   const navigate = useNavigate();
   const { can } = useAuth();
   useTitle('Partners');
-  return <><PageHeader title="Partners" /><DataTable ref={table} source="admin-partners" name="Partners" url="/admin/partners" empty={{ title: 'No partners yet', text: 'Applications from the website appear here for approval.' }}
+  return <><PageHeader title="Partners" text="Organizations that upload students, and new applications." /><DataTable ref={table} source="admin-partners" name="Partners" url="/admin/partners" empty={{ title: 'No partners yet', text: 'Applications from the website appear here for approval.' }}
     quickFilters={[{ name: 'status', label: 'Status', link: true, options: options(STATUS.partner) }, { name: 'from', label: 'Applied from', type: 'date', link: true }, { name: 'to', label: 'Applied to', type: 'date', link: true }]}
     columns={[
       { key: 'organizationName', label: 'Organization', locked: true, pinned: true, fill: true, cell: (p) => <Two a={p.organizationName} b={p.organizationType} to={`/admin/partners/${p._id}`} /> }, { key: 'organizationType', label: 'Type', hidden: true },

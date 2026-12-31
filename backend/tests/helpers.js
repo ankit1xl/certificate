@@ -15,7 +15,7 @@ Object.assign(process.env, {
 const { default: app } = await import('../app.js');
 const { connectDb, disconnectDb } = await import('../config/db.js');
 const { ensureTemplates } = await import('../services/certificateService.js');
-export const models = Object.fromEntries(await Promise.all(['User', 'Student', 'Partner', 'Course', 'Enrollment', 'Exam', 'Question', 'ExamAttempt', 'Certificate', 'Payment', 'Pricing', 'Lead', 'ExcelUpload', 'Notification', 'AuditLog', 'VerificationLog', 'Setting', 'Session']
+export const models = Object.fromEntries(await Promise.all(['User', 'Student', 'Partner', 'Course', 'Enrollment', 'Exam', 'Question', 'ExamAttempt', 'Certificate', 'Payment', 'Pricing', 'Lead', 'ExcelUpload', 'Notification', 'AuditLog', 'VerificationLog', 'Setting', 'Session', 'LessonProgress']
   .map(async (n) => [n, (await import(`../models/${n}.js`)).default])));
 export const api = supertest(app);
 export const PASSWORD = 'Password123';

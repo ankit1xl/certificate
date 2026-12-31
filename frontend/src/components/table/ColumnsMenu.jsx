@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import Popover, { ToolButton } from './Popover';
 
-const small = 'grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-sunken hover:text-text disabled:opacity-35 aria-pressed:bg-primary-soft aria-pressed:text-primary';
+const small = 'ui-icon-btn grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-sunken hover:text-text disabled:opacity-35 aria-pressed:bg-primary-soft aria-pressed:text-primary';
 
 /** Show, hide, reorder and pin columns. Every drag has a button that does the same. */
 export function ColumnsMenu({ prefs }) {
@@ -58,8 +58,8 @@ export function SortMenu({ columns, sort, onChange }) {
             const label = columns.find((c) => c.key === s.key)?.label ?? s.key;
             return (
               <div key={s.key} className="flex items-center gap-1">
-                <select aria-label={`Sort level ${i + 1}`} value={s.key} onChange={(e) => put(i, { ...s, key: e.target.value })} className="h-10 min-w-0 flex-1 rounded-md border border-field bg-surface px-2">{columns.filter((c) => c.key === s.key || free.includes(c)).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
-                <select aria-label={`Direction for ${label}`} value={s.dir} onChange={(e) => put(i, { ...s, dir: e.target.value })} className="h-10 rounded-md border border-field bg-surface px-2"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+                <select aria-label={`Sort level ${i + 1}`} value={s.key} onChange={(e) => put(i, { ...s, key: e.target.value })} className="ui-input h-10 min-w-0 flex-1 rounded-md border border-field bg-surface px-2">{columns.filter((c) => c.key === s.key || free.includes(c)).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+                <select aria-label={`Direction for ${label}`} value={s.dir} onChange={(e) => put(i, { ...s, dir: e.target.value })} className="ui-input h-10 rounded-md border border-field bg-surface px-2"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
                 <button type="button" className={small} aria-label={`Move ${label} up`} title="More important" disabled={i === 0} onClick={() => { const next = [...sort]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; onChange(next); }}><ArrowUp className="size-4" aria-hidden /></button>
                 <button type="button" className={small} aria-label={`Remove ${label} from the sort`} title="Remove" onClick={() => put(i)}><Trash2 className="size-4" aria-hidden /></button>
               </div>

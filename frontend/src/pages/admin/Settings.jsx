@@ -1,5 +1,5 @@
 // featureos:table-standard-format1@1.8.2
-import { Pencil, Plus, UserCheck, UserX } from 'lucide-react';
+import { Building2, Pencil, Plug, Plus, UserCheck, UserX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
@@ -14,6 +14,7 @@ import { useAction, useApi, useTitle, useZodForm } from '@/lib/hooks';
 import { MODULES, options, STATUS } from '@/lib/labels';
 import { email, optPhone, text } from '@/lib/schemas';
 import BrandingCard from './BrandingCard';
+import LegalCard from './LegalCard';
 
 const optEmail = z.union([z.literal(''), email]);
 const schema = z.object({ organizationName: text('Organization name', 160), supportEmail: optEmail, supportPhone: optPhone, leadNotificationEmail: optEmail, allowStudentRegistration: z.boolean(), autoIssueCertificates: z.boolean() });
@@ -26,13 +27,14 @@ function GeneralForm({ data, reload }) {
   const done = () => { reload(); site.reload(); };
   return (
     <div className="space-y-6">
-      <Card title="Organization"><form noValidate onSubmit={submit(async (v) => { toast.success((await api.put('/admin/settings', v)).message); done(); })}><fieldset disabled={!manage} className="grid max-w-3xl gap-4 sm:grid-cols-2">
+      <Card icon={Building2} title="Organization"><form noValidate onSubmit={submit(async (v) => { toast.success((await api.put('/admin/settings', v)).message); done(); })}><fieldset disabled={!manage} className="grid gap-4 sm:grid-cols-2">
         <Field label="Organization name" className="sm:col-span-2" hint="Shown on the website and printed on new certificates" error={errors.organizationName} {...register('organizationName')} /><Field label="Support email" type="email" optional error={errors.supportEmail} {...register('supportEmail')} /><Field label="Support phone" type="tel" optional error={errors.supportPhone} {...register('supportPhone')} />
         <Field label="Send new lead alerts to" type="email" optional className="sm:col-span-2" hint="Uses the support email if empty" error={errors.leadNotificationEmail} {...register('leadNotificationEmail')} />
         <Checkbox className="sm:col-span-2" label="Let students register on the website" hint="Otherwise only staff and partners can add students" {...register('allowStudentRegistration')} /><Checkbox className="sm:col-span-2" label="Issue certificates automatically" hint="When off, staff issue each certificate after the requirements are met" {...register('autoIssueCertificates')} />
         <div className="space-y-4 sm:col-span-2"><FormError error={errors.root} />{manage && <Button type="submit" busy={isSubmitting}>Save settings</Button>}</div></fieldset></form></Card>
       <BrandingCard data={data} manage={manage} onSaved={done} />
-      <Card title="Connections"><ul className="space-y-3">{[['Razorpay payments', data.integrations.razorpay, 'Partners cannot pay online until the Razorpay keys are set on the server.'], ['Razorpay webhook', data.integrations.razorpayWebhook, 'Payments are only confirmed while the partner keeps the page open. Set the webhook secret on the server.'], ['Email', data.integrations.email, 'No emails are being sent. Set the SMTP details on the server.']].map(([n, on, t]) => <li key={n} className="flex flex-wrap items-start gap-x-3 gap-y-1"><Badge tone={on ? 'good' : 'warn'}>{on ? 'Connected' : 'Not set up'}</Badge><div className="min-w-0 flex-1"><p className="font-semibold">{n}</p>{!on && <p className="text-sm text-muted">{t}</p>}</div></li>)}</ul></Card>
+      <LegalCard data={data} manage={manage} onSaved={done} />
+      <Card icon={Plug} title="Connections"><ul className="space-y-3">{[['Razorpay payments', data.integrations.razorpay, 'Partners cannot pay online until the Razorpay keys are set on the server.'], ['Razorpay webhook', data.integrations.razorpayWebhook, 'Payments are only confirmed while the partner keeps the page open. Set the webhook secret on the server.'], ['Email', data.integrations.email, 'No emails are being sent. Set the SMTP details on the server.']].map(([n, on, t]) => <li key={n} className="flex flex-wrap items-start gap-x-3 gap-y-1"><Badge tone={on ? 'good' : 'warn'}>{on ? 'Connected' : 'Not set up'}</Badge><div className="min-w-0 flex-1"><p className="font-semibold">{n}</p>{!on && <p className="text-sm text-muted">{t}</p>}</div></li>)}</ul></Card>
     </div>
   );
 }
@@ -53,7 +55,7 @@ function StaffForm({ member, onClose, onSaved }) {
   };
   return <Modal title={member ? `Edit ${member.name}` : 'Add staff member'} onClose={onClose}><form className="space-y-4" onSubmit={save}>
     <Field label="Name" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />{!member && <Field label="Email" type="email" required value={mail} onChange={(e) => setMail(e.target.value)} hint="They get a link to set their own password" />}
-    <fieldset><legend className="mb-1 text-sm font-semibold">Access</legend><div className="divide-y divide-line">{Object.entries(MODULES).map(([m, label]) => <label key={m} className="flex items-center justify-between gap-3 py-1.5"><span>{label}</span><select value={levels[m]} onChange={(e) => setLevels({ ...levels, [m]: e.target.value })} className="h-11 w-40 rounded-md border border-field bg-surface px-2"><option value="">No access</option><option value="view">View</option><option value="manage">View and change</option></select></label>)}</div></fieldset>
+    <fieldset><legend className="ui-legend mb-1 text-sm font-semibold">Access</legend><div className="divide-y divide-line">{Object.entries(MODULES).map(([m, label]) => <label key={m} className="flex items-center justify-between gap-3 py-1.5"><span>{label}</span><select value={levels[m]} onChange={(e) => setLevels({ ...levels, [m]: e.target.value })} className="ui-input h-11 w-40 rounded-md border border-field bg-surface px-2"><option value="">No access</option><option value="view">View</option><option value="manage">View and change</option></select></label>)}</div></fieldset>
     {member && <Checkbox label="Account is active" checked={active} onChange={(e) => setActive(e.target.checked)} />}<FormError error={error} /><div className="flex justify-end gap-2"><Button variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" busy={busy}>{member ? 'Save changes' : 'Add staff member'}</Button></div></form></Modal>;
 }
 const setActive = (isActive) => (u) => api.put(`/admin/staff/${u._id}`, { isActive });
@@ -86,5 +88,5 @@ export default function Settings() {
   const tabs = [can('settings.view') && ['general', 'General', General], user.role === 'super_admin' && ['staff', 'Staff', Staff], can('settings.view') && ['audit', 'Audit log', Audit], ['security', 'My security', SecurityCard]].filter(Boolean);
   const [value, , View] = tabs.find(([k]) => k === params.get('tab')) ?? tabs[0];
   useTitle('Settings');
-  return <><PageHeader title="Settings" /><Tabs label="Settings sections" value={value} onChange={(v) => setParams({ tab: v })} tabs={tabs.map(([v, label]) => ({ value: v, label }))} /><View /></>;
+  return <><PageHeader title="Settings" text={can('settings.view') ? 'Organization, branding, staff access and security.' : 'Your password, devices and sign-ins.'} /><Tabs label="Settings sections" value={value} onChange={(v) => setParams({ tab: v })} tabs={tabs.map(([v, label]) => ({ value: v, label }))} /><View /></>;
 }

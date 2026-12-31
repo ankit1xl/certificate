@@ -14,7 +14,7 @@ export function ChoiceRow({ legend, name, options, value, onChange, multiple, er
   const on = (v) => (multiple ? value.includes(v) : value === v);
   return (
     <fieldset aria-describedby={error ? `${name}-error` : undefined}>
-      <legend className="mb-1.5 text-sm font-semibold">{legend}</legend>
+      <legend className="ui-legend mb-1.5 text-sm font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <label key={o.value} title={o.full} className="relative inline-flex min-h-11 cursor-pointer items-center rounded-md border border-field bg-surface px-4 font-semibold hover:bg-sunken has-checked:border-primary has-checked:bg-primary-soft has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
@@ -33,7 +33,7 @@ export function ChoiceRow({ legend, name, options, value, onChange, multiple, er
 export function ChoiceCards({ legend, name, options, value, onChange, columns = 'sm:grid-cols-2' }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-semibold">{legend}</legend>
+      <legend className="ui-legend mb-1.5 text-sm font-semibold">{legend}</legend>
       <div className={`grid gap-3 ${columns}`}>
         {options.map((o) => (
           <label key={o.value} className={`flex items-start gap-3 rounded-md border border-field p-3 has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${o.disabled ? 'cursor-not-allowed bg-sunken' : 'cursor-pointer hover:bg-sunken'}`}>

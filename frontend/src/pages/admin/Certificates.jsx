@@ -24,7 +24,7 @@ function Issued() {
       { name: 'status', label: 'Status', link: true, options: options(STATUS.certificate) }, { name: 'from', label: 'Issued from', type: 'date', link: true }, { name: 'to', label: 'Issued to', type: 'date', link: true },
     ]}
     columns={[
-      { key: 'studentName', label: 'Student', locked: true, pinned: true, fill: true, cell: (c) => <Two a={c.studentName} b={c.courseName} /> }, { key: 'courseName', label: 'Course', hidden: true }, { key: 'certificateId', label: 'Certificate ID', cell: (c) => <Two a={c.certificateId} b={c.partner?.organizationName} to={`/admin/certificates/${c._id}`} /> },
+      { key: 'studentName', label: 'Student', locked: true, pinned: true, fill: true, cell: (c) => <Two a={c.studentName} b={c.courseName} /> }, { key: 'courseName', label: 'Course', hidden: true }, { key: 'certificateId', label: 'Certificate ID', width: '14rem', cell: (c) => <Two a={c.certificateId} b={c.partner?.organizationName} to={`/admin/certificates/${c._id}`} /> },
       { key: 'partner', label: 'Partner', hidden: true, value: (c) => c.partner?.organizationName }, { key: 'type', label: 'Type', options: options(CERT_TYPE) }, { key: 'issueDate', label: 'Issued', type: 'date' }, { key: 'source', label: 'How it was issued', hidden: true }, { key: 'status', label: 'Status', status: STATUS.certificate },
       { key: 'revokedAt', label: 'Revoked on', type: 'date', hidden: true }, { key: 'revokedReason', label: 'Revocation reason', hidden: true },
     ]}
@@ -55,5 +55,5 @@ export default function Certificates() {
   const tab = params.get('tab') ?? 'issued';
   const View = { issued: Issued, templates: Templates, log: Checks }[tab] ?? Card;
   useTitle('Certificates');
-  return <><PageHeader title="Certificates" /><Tabs label="Certificate sections" value={tab} onChange={(v) => setParams(v === 'issued' ? {} : { tab: v })} tabs={[{ value: 'issued', label: 'Issued' }, { value: 'templates', label: 'Templates' }, { value: 'log', label: 'Verification log' }]} /><View /></>;
+  return <><PageHeader title="Certificates" text="Issued certificates, templates and verification checks." /><Tabs label="Certificate sections" value={tab} onChange={(v) => setParams(v === 'issued' ? {} : { tab: v })} tabs={[{ value: 'issued', label: 'Issued' }, { value: 'templates', label: 'Templates' }, { value: 'log', label: 'Verification log' }]} /><View /></>;
 }

@@ -48,7 +48,7 @@ export const PanelHead = ({ title, text, children }) => (
 export const PanelFoot = ({ text, children }) => (
   <div className="mt-auto flex items-center justify-between gap-2 border-t border-line bg-sunken px-(--pad-panel) py-(--gap-s) text-sm text-muted"><span>{text}</span>{children}</div>
 );
-export const linkClass = 'rounded-md px-1.5 py-1 text-sm font-semibold text-primary hover:bg-primary-soft pointer-coarse:py-2.5';
+export const linkClass = 'whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-semibold text-primary hover:bg-primary-soft pointer-coarse:py-2.5';
 
 /** A ring that spreads from a pressed button. */
 export function ripple(e) {

@@ -128,9 +128,9 @@ function Screen() {
   return (
     <>
       <PageHeader title="Scheduled reports" text={['Reports that are emailed on their own, on the days you choose.', scope].filter(Boolean).join(' ')} />
-      <div className="mb-6 flex flex-wrap items-center gap-x-1 border-b border-line">
-        <nav aria-label="Scheduled reports views" className="flex gap-1">
-          {VIEWS.map((v) => <button key={v.value} type="button" aria-current={tab === v.value ? 'page' : undefined} onClick={() => setParams(v.value === 'list' ? {} : { tab: v.value })} className={`min-h-11 border-b-2 px-4 font-semibold whitespace-nowrap ${tab === v.value ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'}`}>{v.label}</button>)}
+      <div className="ui-tab-bar mb-6 flex flex-wrap items-center gap-x-1 border-b border-line">
+        <nav aria-label="Scheduled reports views" className="ui-tabs flex gap-1">
+          {VIEWS.map((v) => <button key={v.value} type="button" aria-current={tab === v.value ? 'page' : undefined} onClick={() => setParams(v.value === 'list' ? {} : { tab: v.value })} className={`ui-tab min-h-11 border-b-2 px-4 font-semibold whitespace-nowrap ${tab === v.value ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'}`}>{v.label}</button>)}
         </nav>
         {mayEdit && <Button size="sm" icon={Plus} className="my-1 ml-2 pointer-coarse:min-h-11" onClick={ask}>New report</Button>}
         {total > 0 && <p role="status" className="ml-auto py-2 text-sm text-muted">{summary.meta.on ?? 0} of {plural(total, 'report')} on</p>}

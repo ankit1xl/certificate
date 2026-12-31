@@ -1,5 +1,5 @@
 // featureos:table-standard-format1@1.8.2
-import { Download } from 'lucide-react';
+import { Award, Download } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DataTable from '@/components/table/DataTable';
@@ -25,7 +25,7 @@ export default function CertificateDetail() {
         {can('certificates.manage') && c.isCurrent && <><Button variant="secondary" onClick={() => setDialog('reissue')}>Reissue</Button>{c.status === 'valid' && <Button variant="danger" onClick={() => setDialog('revoke')}>Revoke</Button>}</>}
       </PageHeader>
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Card title="Details" action={<Status of={STATUS.certificate} value={c.status} />}><Details items={[['Student', <TextLink key="s" to={`/admin/students/${c.student}`}>{c.studentName}</TextLink>], ['Course', c.courseName], ['Issued', date(c.issueDate)], ['Issued by', c.organizationName], ['Created', { automatic: 'Automatically', manual: 'By staff', reissue: 'As a replacement' }[c.source]], c.status === 'revoked' && ['Revoked', `${date(c.revokedAt)}: ${c.revokedReason}`], ['Verification page', <TextLink key="v" to={`/verify/${c.certificateId}`}>Open</TextLink>]]} /></Card>
+        <Card icon={Award} title="Details" action={<Status of={STATUS.certificate} value={c.status} />}><Details items={[['Student', <TextLink key="s" to={`/admin/students/${c.student}`}>{c.studentName}</TextLink>], ['Course', c.courseName], ['Issued', date(c.issueDate)], ['Issued by', c.organizationName], ['Created', { automatic: 'Automatically', manual: 'By staff', reissue: 'As a replacement' }[c.source]], c.status === 'revoked' && ['Revoked', `${date(c.revokedAt)}: ${c.revokedReason}`], ['Verification page', <TextLink key="v" to={`/verify/${c.certificateId}`}>Open</TextLink>]]} /></Card>
         <DataTable title="History" name="History" rows={history} paramPrefix="his" source={can('settings.view') ? 'admin-audit' : undefined} params={{ entityType: 'Certificate', entityId: c._id }} empty={{ title: 'No history' }} columns={[
           { key: 'action', label: 'Action', locked: true, fill: true, cell: (h) => h.action.replace('certificate.', '').replace(/^./, (x) => x.toUpperCase()) }, { key: 'summary', label: 'Details' }, { key: 'actorName', label: 'Who' }, { key: 'createdAt', label: 'When', type: 'datetime' },
         ]} />

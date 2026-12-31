@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { AppWindow, Image, Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Card, Field, FormError, IconButton } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -14,7 +14,7 @@ function SizeControl({ label, value, onChange, min, max, disabled }) {
   return (
     <div className="flex items-end gap-1">
       <IconButton label={`Smaller: ${label.toLowerCase()}`} icon={Minus} disabled={disabled || value <= min} onClick={() => set(value - STEP)} className="disabled:opacity-40" />
-      <label className="min-w-0 flex-1 text-sm font-semibold"><span className="flex justify-between gap-3"><span>{label}</span><span className="tabular-nums">{value}%</span></span>
+      <label className="min-w-0 flex-1 text-sm font-semibold"><span className="ui-label flex justify-between gap-3"><span>{label}</span><span className="tabular-nums">{value}%</span></span>
         <input type="range" min={min} max={max} step={STEP} value={value} disabled={disabled} aria-valuetext={`${value}%`} onChange={(e) => set(Number(e.target.value))} className="h-11 w-full accent-(--primary)" /></label>
       <IconButton label={`Larger: ${label.toLowerCase()}`} icon={Plus} disabled={disabled || value >= max} onClick={() => set(value + STEP)} className="disabled:opacity-40" />
     </div>
@@ -66,12 +66,12 @@ export default function BrandingCard({ data, manage, onSaved }) {
   };
   return (
     <>
-      <Card title="Logo"><div className="space-y-5">
+      <Card icon={Image} title="Logo"><div className="space-y-5">
         <div className="flex flex-wrap items-center gap-6">{data.hasLogo ? <img src={`/api/logo?v=${data.logoVersion}`} alt="Current logo" className="h-16 max-w-48 rounded bg-white object-contain p-2" /> : <p className="text-muted">No logo yet.</p>}
           {manage && <Field label={data.hasLogo ? 'Replace logo' : 'Upload logo'} type="file" accept="image/png,image/jpeg" disabled={busy} className="[&_input]:py-2" hint="PNG or JPEG, up to 2 MB. Printed at the top of certificates." onChange={upload('/admin/settings/logo')} />}</div>
         {data.hasLogo && <LogoSizes data={data} manage={manage} onSaved={onSaved} />}
       </div></Card>
-      <Card title="Browser icon (favicon)"><div className="flex flex-wrap items-center gap-6">
+      <Card icon={AppWindow} title="Browser icon (favicon)"><div className="flex flex-wrap items-center gap-6">
         <span className="grid size-16 place-items-center rounded border border-line bg-white"><img src={data.faviconVersion ? `/api/favicon?v=${data.faviconVersion}` : '/favicon.svg'} alt={data.faviconVersion ? 'Current browser icon' : 'Standard browser icon'} className="size-8 object-contain" /></span>
         {manage && <Field label={data.faviconVersion ? 'Replace icon' : 'Upload icon'} type="file" accept=".png,.jpg,.jpeg,.ico" disabled={busy} className="[&_input]:py-2" hint="The small picture in the browser tab. A square PNG, JPEG or ICO, up to 1 MB." onChange={upload('/admin/settings/favicon')} />}
       </div></Card>

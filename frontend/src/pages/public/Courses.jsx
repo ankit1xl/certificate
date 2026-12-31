@@ -1,7 +1,8 @@
 import CourseCards from '@/components/CourseCards';
+import PageBanner from '@/components/site/PageBanner';
 import { useTitle } from '@/lib/hooks';
 
 export default function Courses() {
   useTitle('Courses');
-  return <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6"><h1 className="mb-6 font-serif text-3xl font-semibold">Courses</h1><CourseCards /></div>;
+  return <><PageBanner title="Courses" text="Open a course to see what it covers and which certificates you can earn." /><div className="site-width site-body"><CourseCards /></div></>;
 }

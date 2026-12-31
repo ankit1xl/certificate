@@ -56,6 +56,7 @@ docs/      API reference
 Rules worth knowing before changing code:
 
 - **Certificates** are issued only by `certificateService.issueCertificate`, which checks payment, enrollment and course rules every time. A unique index allows one current certificate per student, course and type.
+- **Lessons** finish only by the rules in `services/lessonRules.js`. Students get lessons only through its `studentLesson`, which leaves out the quiz answers.
 - **An enrollment holds entitlements**, one per certificate type. They start as `pending` and become `active` on payment.
 - **Prices** are calculated only in `pricingService.calculate`, in paise. Each order stores its full breakdown, so later price changes never affect it.
 - **Payments** succeed only through `paymentService.fulfilPayment`, after a Razorpay signature and amount check or a payment recorded by staff.
